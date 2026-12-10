@@ -1,10 +1,24 @@
+using api.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+//Add DB context, use PostgreSQL
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+   options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")); 
+});
+
+
+
+//----------------------------------------------
 var app = builder.Build();
+//----------------------------------------------
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -33,7 +47,20 @@ app.MapGet("/weatherforecast", () =>
 })
 .WithName("GetWeatherForecast");
 
+app.MapGet("/health", async (AppDbContext context) =>
+{
+   var canConnect = await context.Database.CanConnectAsync();
+   return Results.Ok(new
+   {
+       status = canConnect ? "healthy" : "degraded",
+       database = canConnect ? "connected" : "unavailable",
+       timestamp = DateTime.UtcNow
+   }); 
+});
+
+//----------------------------------------------
 app.Run();
+//----------------------------------------------
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {

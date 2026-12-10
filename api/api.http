@@ -4,3 +4,6 @@ GET {{app_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+GET {{app_HostAddress}}/health
+###
