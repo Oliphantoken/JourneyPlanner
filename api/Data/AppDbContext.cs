@@ -8,6 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Line> Lines => Set<Line>();
     public DbSet<Station> Stations => Set<Station>();
     public DbSet<LineStation> LineStations => Set<LineStation>();
+    public DbSet<Platform> Platforms => Set<Platform>();
+    public DbSet<Facility> Facilities => Set<Facility>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,6 +38,34 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(x => x.Station)
                 .WithMany(s => s.LineStations)
                 .HasForeignKey(x => x.StationId);
+        });
+
+        modelBuilder.Entity<Platform>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Direction).HasMaxLength(100);
+
+            e.HasOne(x => x.Station)
+                .WithMany(s => s.Platforms)
+                .HasForeignKey(x => x.StationId);
+        });
+
+        modelBuilder.Entity<Facility>(e =>
+        {
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.FromLevel).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.ToLevel).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.LocationText).HasMaxLength(200);
+            e.HasIndex(x => new { x.StationId, x.Type });
+
+            e.HasOne(x => x.Station)
+                .WithMany(s => s.Facilities)
+                .HasForeignKey(x => x.StationId);
+
+            e.HasOne(x => x.Platform)
+                .WithMany(p => p.Facilities)
+                .HasForeignKey(x => x.PlatformId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }
