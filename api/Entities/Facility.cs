@@ -2,6 +2,12 @@ using api.Utils;
 
 namespace api.Entities;
 
+/// <summary>
+/// A physical feature of a station (lift, ramp, stairs, toilet, etc.). Records
+/// its type, count (null = unknown, 0 = confirmed none), location and the
+/// levels it connects. May be tied to one platform. Its trustworthiness comes
+/// from its Observations, and deleting it deletes them.
+/// </summary>
 public class Facility {
     public int Id { get; set; }
     public int StationId { get; set; }

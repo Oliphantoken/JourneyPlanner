@@ -3,6 +3,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace api.Data;
 
+/// <summary>
+/// The EF Core database context for the app. Exposes the Lines, Stations,
+/// LineStations, Platforms and Facilities tables, and configures keys,
+/// unique indexes, maximum lengths and string storage for enums.
+/// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Line> Lines => Set<Line>();
@@ -10,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<LineStation> LineStations => Set<LineStation>();
     public DbSet<Platform> Platforms => Set<Platform>();
     public DbSet<Facility> Facilities => Set<Facility>();
+    public DbSet<Observation> Observations => Set<Observation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -67,5 +73,41 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasForeignKey(x => x.PlatformId)
                 .OnDelete(DeleteBehavior.SetNull);
         });
+
+
+        modelBuilder.Entity<Observation>(e =>
+        {
+            e.Property(x => x.Source).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.Property(x => x.EvidenceUrl).HasMaxLength(500);
+
+            e.HasIndex(x => new { x.FacilityId, x.CheckedAtUtc });
+            e.HasIndex(x => new { x.PlatformId, x.CheckedAtUtc });
+
+            e.HasOne(x => x.Facility)
+                .WithMany(f => f.Observations)
+                .HasForeignKey(x => x.FacilityId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.Platform)
+                .WithMany(p => p.Observations)
+                .HasForeignKey(x => x.PlatformId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_observation_one_target",
+                    "(\"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) " +
+                    "OR (\"FacilityId\" IS NULL AND \"PlatformId\" IS NOT NULL)");
+
+                //Sources that can be Verified.
+                t.HasCheckConstraint("ck_observation_verified_source",
+                    "\"Status\" <> 'Verified' " +
+                    "OR \"Source\" IN ('OfficialPage','SiteVisit')");
+            });
+        });
+
+
     }
 }

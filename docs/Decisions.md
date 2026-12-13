@@ -25,3 +25,19 @@ Which sources can be Verified: official page and site visit count.
 Which sources can fall under Reported: phone calls, photos, emails, form entries.
 
 6/12/2026
+
+
+Step-free: Lift, Ramp, StepFreeEntrance.
+
+Not step-free: Escalator, Stairs. A footbridge is usually stairs, so mark it as not step-free unless a source says it has a ramp or lift.
+
+Not part of routing: AccessibleToilet, StaffAssistance. They are shown on the station page only.
+
+Database rules:
+* "Stale" is computed, never stored.
+* "Verified" requires an allowed source.
+* CommunityReport is always "Reported", not a "Verified" source.
+* No information means "Unknown", with Present set to null.
+* New checks add a new observation. They never overwrite an old one.
+
+13/12/2026

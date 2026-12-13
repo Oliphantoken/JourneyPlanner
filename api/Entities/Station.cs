@@ -1,7 +1,10 @@
-using System.Globalization;
-
 namespace api.Entities;
 
+/// <summary>
+/// A physical station. Holds its name and a unique short code (e.g. "BL01").
+/// Owns its platforms and facilities, and belongs to one or more lines
+/// through <see cref="LineStation"/>.
+/// </summary>
 public class Station {
     public int Id { get; set; }
     public string Name { get; set; } = "";
