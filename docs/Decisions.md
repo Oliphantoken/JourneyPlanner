@@ -70,7 +70,6 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 * The lift is fixed, and the outage gets a ResolvedAtUtc. The observation was never changed.
 
 ## Seeding rules (Step 9)
-
 - The seed loads structure only: the Blue Line, its five stations, and their order (Marina to Mile 2).
 - No facility, platform, observation or outage report is seeded until it has a source and a date in the station data sheet. Anything missing stays Unknown.
 - Any sample outage report added later must have IsSample = true and be labelled "sample data" in the interface.
@@ -80,3 +79,10 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - MinutesToNext stays empty until a real, sourced figure exists.
 - Seeding runs in Development only, and never automatically in production.
 - The station list, names, codes and colour are logged in the data sources document with source, date checked, and who confirmed them.
+
+## API Rules
+- The API returns small response shapes (DTOs), never database entities. This avoids circular references and keeps internal fields private.
+- Stations are addressed by Code in URLs, not by database Id. Codes are permanent, and ids aren't.
+- Enums are returned as text.
+- An empty facility list means no data. The front end must show it as Unknown, never as "none" or "accessible".
+- Errors use the standard problem details format with a plain-language message.

@@ -1,0 +1,13 @@
+@host = http://localhost:5134
+
+### List the Blue Line stations in order
+GET {{host}}/api/stations
+
+### Detail, upper-case code
+GET {{host}}/api/stations/MAR
+
+### Detail, lower-case code (must give the same result)
+GET {{host}}/api/stations/mar
+
+### Unknown code (must return 404 with a plain message)
+GET {{host}}/api/stations/XYZ

@@ -1,5 +1,6 @@
 using api.Data;
 using api.Data.Seed;
+using api.Endpoints;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -63,6 +64,8 @@ app.MapGet("/health", async (AppDbContext context) =>
        timestamp = DateTime.UtcNow
    }); 
 });
+
+app.MapStationEndpoints();
 
 //----------------------------------------------
 app.Run();
