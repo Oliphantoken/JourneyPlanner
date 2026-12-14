@@ -12,8 +12,8 @@ using api.Data;
 namespace api.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261213175710_AddObservations")]
-    partial class AddObservations
+    [Migration("20261214002354_AddOutageReport")]
+    partial class AddOutageReport
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -130,18 +130,14 @@ namespace api.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<int?>("FacilityId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Note")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
-                    b.Property<int?>("PlatformId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool?>("Present")
-                        .HasColumnType("boolean");
+                    b.Property<string>("ObservationType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -155,15 +151,61 @@ namespace api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FacilityId", "CheckedAtUtc");
-
-                    b.HasIndex("PlatformId", "CheckedAtUtc");
-
                     b.ToTable("Observations", t =>
                         {
-                            t.HasCheckConstraint("ck_observation_one_target", "(\"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) OR (\"FacilityId\" IS NULL AND \"PlatformId\" IS NOT NULL)");
+                            t.HasCheckConstraint("ck_observation_one_target", "(\"ObservationType\" = 'Facility' AND \"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) OR (\"ObservationType\" = 'Platform' AND \"PlatformId\" IS NOT NULL AND \"FacilityId\" IS NULL)");
 
                             t.HasCheckConstraint("ck_observation_verified_source", "\"Status\" <> 'Verified' OR \"Source\" IN ('OfficialPage','SiteVisit')");
+                        });
+
+                    b.HasDiscriminator<string>("ObservationType").HasValue("Observation");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("api.Entities.OutageReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("FacilityId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsSample")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Issue")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("ReportedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FacilityId", "ResolvedAtUtc");
+
+                    b.ToTable("OutageReports", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_outage_origin", "\"Origin\" IN ('OfficialPage','SiteVisit','CommunityReport')");
+
+                            t.HasCheckConstraint("ck_outage_resolved_after_reported", "\"ResolvedAtUtc\" IS NULL OR \"ResolvedAtUtc\" >= \"ReportedAtUtc\"");
                         });
                 });
 
@@ -200,39 +242,6 @@ namespace api.Data.Migrations
                     b.ToTable("Platforms");
                 });
 
-            modelBuilder.Entity("api.Entities.Report", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("FacilityId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsSample")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Note")
-                        .HasColumnType("text");
-
-                    b.Property<int>("Origin")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("ReportedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("ResolvedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FacilityId");
-
-                    b.ToTable("Report");
-                });
-
             modelBuilder.Entity("api.Entities.Station", b =>
                 {
                     b.Property<int>("Id")
@@ -257,6 +266,47 @@ namespace api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Stations");
+                });
+
+            modelBuilder.Entity("api.Entities.FacilityObservation", b =>
+                {
+                    b.HasBaseType("api.Entities.Observation");
+
+                    b.Property<int>("FacilityId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("Present")
+                        .HasColumnType("boolean");
+
+                    b.HasIndex("FacilityId", "CheckedAtUtc");
+
+                    b.ToTable(t =>
+                        {
+                            t.HasCheckConstraint("ck_observation_one_target", "(\"ObservationType\" = 'Facility' AND \"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) OR (\"ObservationType\" = 'Platform' AND \"PlatformId\" IS NOT NULL AND \"FacilityId\" IS NULL)");
+
+                            t.HasCheckConstraint("ck_observation_verified_source", "\"Status\" <> 'Verified' OR \"Source\" IN ('OfficialPage','SiteVisit')");
+                        });
+
+                    b.HasDiscriminator().HasValue("Facility");
+                });
+
+            modelBuilder.Entity("api.Entities.PlatformObservation", b =>
+                {
+                    b.HasBaseType("api.Entities.Observation");
+
+                    b.Property<int>("PlatformId")
+                        .HasColumnType("integer");
+
+                    b.HasIndex("PlatformId", "CheckedAtUtc");
+
+                    b.ToTable(t =>
+                        {
+                            t.HasCheckConstraint("ck_observation_one_target", "(\"ObservationType\" = 'Facility' AND \"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) OR (\"ObservationType\" = 'Platform' AND \"PlatformId\" IS NOT NULL AND \"FacilityId\" IS NULL)");
+
+                            t.HasCheckConstraint("ck_observation_verified_source", "\"Status\" <> 'Verified' OR \"Source\" IN ('OfficialPage','SiteVisit')");
+                        });
+
+                    b.HasDiscriminator().HasValue("Platform");
                 });
 
             modelBuilder.Entity("api.Entities.Facility", b =>
@@ -296,21 +346,15 @@ namespace api.Data.Migrations
                     b.Navigation("Station");
                 });
 
-            modelBuilder.Entity("api.Entities.Observation", b =>
+            modelBuilder.Entity("api.Entities.OutageReport", b =>
                 {
                     b.HasOne("api.Entities.Facility", "Facility")
-                        .WithMany("Observations")
+                        .WithMany("OutageReports")
                         .HasForeignKey("FacilityId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.HasOne("api.Entities.Platform", "Platform")
-                        .WithMany("Observations")
-                        .HasForeignKey("PlatformId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Facility");
-
-                    b.Navigation("Platform");
                 });
 
             modelBuilder.Entity("api.Entities.Platform", b =>
@@ -324,20 +368,33 @@ namespace api.Data.Migrations
                     b.Navigation("Station");
                 });
 
-            modelBuilder.Entity("api.Entities.Report", b =>
+            modelBuilder.Entity("api.Entities.FacilityObservation", b =>
                 {
-                    b.HasOne("api.Entities.Facility", null)
-                        .WithMany("Reports")
+                    b.HasOne("api.Entities.Facility", "Facility")
+                        .WithMany("Observations")
                         .HasForeignKey("FacilityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Facility");
+                });
+
+            modelBuilder.Entity("api.Entities.PlatformObservation", b =>
+                {
+                    b.HasOne("api.Entities.Platform", "Platform")
+                        .WithMany("Observations")
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Platform");
                 });
 
             modelBuilder.Entity("api.Entities.Facility", b =>
                 {
                     b.Navigation("Observations");
 
-                    b.Navigation("Reports");
+                    b.Navigation("OutageReports");
                 });
 
             modelBuilder.Entity("api.Entities.Line", b =>

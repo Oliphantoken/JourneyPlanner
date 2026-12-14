@@ -33,6 +33,8 @@ Not step-free: Escalator, Stairs. A footbridge is usually stairs, so mark it as 
 
 Not part of routing: AccessibleToilet, StaffAssistance. They are shown on the station page only.
 
+Observations use TPH inheritance. FacilityObservation and PlatformObservation extend an abstract Observation. The database also enforces the one-target rule through the discriminator.
+
 Database rules:
 * "Stale" is computed, never stored.
 * "Verified" requires an allowed source.
@@ -41,3 +43,27 @@ Database rules:
 * New checks add a new observation. They never overwrite an old one.
 
 13/12/2026
+
+
+Observation
+* Records what we know about a facility or platform, such as "this lift exists" or "this platform is step-free".
+* It's a snapshot at one moment, with a source and a date.
+* It never ends. A newer observation replaces it for display, but the old one stays as history.
+* It comes from curated sources: official page, site visit, phone call, photo or community.
+* Its Verified label depends on the source rules (only OfficialPage and SiteVisit).
+* It can target a facility or a platform.
+* It sets the normal, baseline state, and the Verified, Reported, Stale or Unknown label comes from it.
+
+OutageReport
+* Records that a facility is broken right now, such as "lift out of service".
+* It covers a period, from ReportedAtUtc to ResolvedAtUtc.
+* It's open while ResolvedAtUtc is empty, and it's marked resolved when fixed.
+* It can come from an official source or from the public anonymous form.
+* It can be sample data (IsSample) and carries an issue type.
+* It targets a facility only.
+* It temporarily overrides the baseline. Journey search uses the observations, then excludes facilities with an open, non-stale outage.
+
+Example
+* A site visit records that Alaba has a lift (observation).
+* The lift breaks, and a rider reports it (outage report, open).
+* The lift is fixed, and the outage gets a ResolvedAtUtc. The observation was never changed.

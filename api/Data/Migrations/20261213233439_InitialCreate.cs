@@ -121,50 +121,36 @@ namespace api.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Observation",
+                name: "Observations",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    FacilityId = table.Column<int>(type: "integer", nullable: false),
-                    Present = table.Column<bool>(type: "boolean", nullable: true),
-                    Source = table.Column<int>(type: "integer", nullable: false),
+                    Source = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
                     CheckedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    BaseStatus = table.Column<int>(type: "integer", nullable: false),
-                    Note = table.Column<string>(type: "text", nullable: true),
-                    EvidenceUrl = table.Column<string>(type: "text", nullable: true)
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    Note = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    EvidenceUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    ObservationType = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    FacilityId = table.Column<int>(type: "integer", nullable: true),
+                    Present = table.Column<bool>(type: "boolean", nullable: true),
+                    PlatformId = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Observation", x => x.Id);
+                    table.PrimaryKey("PK_Observations", x => x.Id);
+                    table.CheckConstraint("ck_observation_one_target", "(\"ObservationType\" = 'Facility' AND \"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) OR (\"ObservationType\" = 'Platform' AND \"PlatformId\" IS NOT NULL AND \"FacilityId\" IS NULL)");
+                    table.CheckConstraint("ck_observation_verified_source", "\"Status\" <> 'Verified' OR \"Source\" IN ('OfficialPage','SiteVisit')");
                     table.ForeignKey(
-                        name: "FK_Observation_Facilities_FacilityId",
+                        name: "FK_Observations_Facilities_FacilityId",
                         column: x => x.FacilityId,
                         principalTable: "Facilities",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Report",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    FacilityId = table.Column<int>(type: "integer", nullable: false),
-                    ReportedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    ResolvedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    Origin = table.Column<int>(type: "integer", nullable: false),
-                    IsSample = table.Column<bool>(type: "boolean", nullable: false),
-                    Note = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Report", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Report_Facilities_FacilityId",
-                        column: x => x.FacilityId,
-                        principalTable: "Facilities",
+                        name: "FK_Observations_Platforms_PlatformId",
+                        column: x => x.PlatformId,
+                        principalTable: "Platforms",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -191,19 +177,19 @@ namespace api.Data.Migrations
                 column: "StationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Observation_FacilityId",
-                table: "Observation",
-                column: "FacilityId");
+                name: "IX_Observations_FacilityId_CheckedAtUtc",
+                table: "Observations",
+                columns: new[] { "FacilityId", "CheckedAtUtc" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Observations_PlatformId_CheckedAtUtc",
+                table: "Observations",
+                columns: new[] { "PlatformId", "CheckedAtUtc" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Platforms_StationId",
                 table: "Platforms",
                 column: "StationId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Report_FacilityId",
-                table: "Report",
-                column: "FacilityId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Stations_Code",
@@ -219,10 +205,7 @@ namespace api.Data.Migrations
                 name: "LineStations");
 
             migrationBuilder.DropTable(
-                name: "Observation");
-
-            migrationBuilder.DropTable(
-                name: "Report");
+                name: "Observations");
 
             migrationBuilder.DropTable(
                 name: "Lines");

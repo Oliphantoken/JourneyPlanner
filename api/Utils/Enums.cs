@@ -26,7 +26,7 @@ public enum SourceType {
     OfficialPage, SiteVisit, PhoneCall, Photo, CommunityReport
 }
 
-// <summary>
+/// <summary>
 /// The trust label stored with an observation: Verified, Reported or Unknown.
 /// Stale is deliberately not a value, because it is computed at read time by
 /// comparing CheckedAtUtc with the freshness limit.
@@ -35,3 +35,5 @@ public enum BaseStatus { Verified, Reported, Unknown }
 
 // Computed for display
 public enum DisplayStatus { Verified, Reported, Stale, Unknown }
+
+public enum OutageIssue { OutOfService, PartlyWorking, Other }

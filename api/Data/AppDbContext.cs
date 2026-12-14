@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Platform> Platforms => Set<Platform>();
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<Observation> Observations => Set<Observation>();
+    public DbSet<OutageReport> OutageReports => Set<OutageReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -82,30 +83,62 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Note).HasMaxLength(300);
             e.Property(x => x.EvidenceUrl).HasMaxLength(500);
 
-            e.HasIndex(x => new { x.FacilityId, x.CheckedAtUtc });
-            e.HasIndex(x => new { x.PlatformId, x.CheckedAtUtc });
+            e.HasDiscriminator<string>("ObservationType")
+                .HasValue<FacilityObservation>("Facility")
+                .HasValue<PlatformObservation>("Platform");
+            e.Property("ObservationType").HasMaxLength(20);
 
+            e.ToTable(t =>
+            {
+                //"Facility" and "FacilityId", no PlatformId, or vice versa
+                t.HasCheckConstraint("ck_observation_one_target",
+                    "(\"ObservationType\" = 'Facility' AND \"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) " +
+                    "OR (\"ObservationType\" = 'Platform' AND \"PlatformId\" IS NOT NULL AND \"FacilityId\" IS NULL)");
+
+                // Sources that can be "Verified".
+                t.HasCheckConstraint("ck_observation_verified_source", "\"Status\" <> 'Verified' " +
+                    "OR \"Source\" IN ('OfficialPage','SiteVisit')");
+            });
+        });
+
+        modelBuilder.Entity<FacilityObservation>(e =>
+        {
             e.HasOne(x => x.Facility)
                 .WithMany(f => f.Observations)
                 .HasForeignKey(x => x.FacilityId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            e.HasIndex(x => new { x.FacilityId, x.CheckedAtUtc });
+        });
+
+        modelBuilder.Entity<PlatformObservation>(e =>
+        {
             e.HasOne(x => x.Platform)
                 .WithMany(p => p.Observations)
                 .HasForeignKey(x => x.PlatformId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            e.ToTable(t =>
-            {
-                t.HasCheckConstraint("ck_observation_one_target",
-                    "(\"FacilityId\" IS NOT NULL AND \"PlatformId\" IS NULL) " +
-                    "OR (\"FacilityId\" IS NULL AND \"PlatformId\" IS NOT NULL)");
+            e.HasIndex(x => new { x.PlatformId, x.CheckedAtUtc });
+        });
 
-                //Sources that can be Verified.
-                t.HasCheckConstraint("ck_observation_verified_source",
-                    "\"Status\" <> 'Verified' " +
-                    "OR \"Source\" IN ('OfficialPage','SiteVisit')");
+        modelBuilder.Entity<OutageReport>(e =>
+        {
+            e.ToTable("OutageReports", t =>
+            {
+                t.HasCheckConstraint("ck_outage_origin","\"Origin\" IN ('OfficialPage','SiteVisit','CommunityReport')");
+                t.HasCheckConstraint("ck_outage_resolved_after_reported", "\"ResolvedAtUtc\" IS NULL OR \"ResolvedAtUtc\" >= \"ReportedAtUtc\"");
             });
+
+            e.Property(x => x.Issue).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Origin).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Note).HasMaxLength(200);
+
+            e.HasOne(x => x.Facility)
+             .WithMany(f => f.OutageReports)
+             .HasForeignKey(x => x.FacilityId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(x => new { x.FacilityId, x.ResolvedAtUtc });
         });
 
 

@@ -15,5 +15,5 @@ public class Platform
     public int? GapMm { get; set; }     // null = unknown
     public int? StepMm { get; set; }    // null = unknown
     public List<Facility> Facilities { get; set; } = new();
-    public List<Observation> Observations { get; set; } = new();
+    public List<PlatformObservation> Observations { get; set; } = new();
 }

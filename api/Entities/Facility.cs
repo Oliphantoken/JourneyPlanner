@@ -21,6 +21,6 @@ public class Facility {
     public Platform? Platform { get; set; }
     public bool IsStepFree =>                   // Lift, Ramp, StepFreeEntrance
         Type is FacilityType.Lift or FacilityType.Ramp or FacilityType.StepFreeEntrance;
-    public List<Observation> Observations { get; set; } = new();
-    public List<Report> Reports { get; set; } = new();
+    public List<FacilityObservation> Observations { get; set; } = new();
+    public List<OutageReport> OutageReports { get; set; } = new();
 }
