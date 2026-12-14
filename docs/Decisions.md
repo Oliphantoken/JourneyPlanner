@@ -1,4 +1,5 @@
-Project lead: Huda (the developer). She has experience leading and managing team projects
+## Project lead: Huda (the developer).
+She has experience leading and managing team projects
 
 Scope: Blue Line only, with the Red Line as a stretch goal only if the Blue Line is finished by Day 6.
 
@@ -35,7 +36,7 @@ Not part of routing: AccessibleToilet, StaffAssistance. They are shown on the st
 
 Observations use TPH inheritance. FacilityObservation and PlatformObservation extend an abstract Observation. The database also enforces the one-target rule through the discriminator.
 
-Database rules:
+## Database rules:
 * "Stale" is computed, never stored.
 * "Verified" requires an allowed source.
 * CommunityReport is always "Reported", not a "Verified" source.
@@ -45,7 +46,7 @@ Database rules:
 13/12/2026
 
 
-Observation
+## Observation
 * Records what we know about a facility or platform, such as "this lift exists" or "this platform is step-free".
 * It's a snapshot at one moment, with a source and a date.
 * It never ends. A newer observation replaces it for display, but the old one stays as history.
@@ -54,7 +55,7 @@ Observation
 * It can target a facility or a platform.
 * It sets the normal, baseline state, and the Verified, Reported, Stale or Unknown label comes from it.
 
-OutageReport
+## OutageReport
 * Records that a facility is broken right now, such as "lift out of service".
 * It covers a period, from ReportedAtUtc to ResolvedAtUtc.
 * It's open while ResolvedAtUtc is empty, and it's marked resolved when fixed.
@@ -63,7 +64,19 @@ OutageReport
 * It targets a facility only.
 * It temporarily overrides the baseline. Journey search uses the observations, then excludes facilities with an open, non-stale outage.
 
-Example
+### Example
 * A site visit records that Alaba has a lift (observation).
 * The lift breaks, and a rider reports it (outage report, open).
 * The lift is fixed, and the outage gets a ResolvedAtUtc. The observation was never changed.
+
+## Seeding rules (Step 9)
+
+- The seed loads structure only: the Blue Line, its five stations, and their order (Marina to Mile 2).
+- No facility, platform, observation or outage report is seeded until it has a source and a date in the station data sheet. Anything missing stays Unknown.
+- Any sample outage report added later must have IsSample = true and be labelled "sample data" in the interface.
+- Stations are matched by Code (unique and permanent). The line is matched by Name.
+- The seeder can run repeatedly without creating duplicates.
+- The seeder updates names and the line colour, but it never reorders stations. A different order in the file stops the seed with an error.
+- MinutesToNext stays empty until a real, sourced figure exists.
+- Seeding runs in Development only, and never automatically in production.
+- The station list, names, codes and colour are logged in the data sources document with source, date checked, and who confirmed them.

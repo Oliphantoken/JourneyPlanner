@@ -1,4 +1,5 @@
 using api.Data;
+using api.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +25,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var seedPath = Path.Combine(AppContext.BaseDirectory, "Data", "Seed", "blue-line.json");
+    await BlueLineSeeder.SeedAsync(db, seedPath);
 }
 
 app.UseHttpsRedirection();

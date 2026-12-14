@@ -1,0 +1,28 @@
+{
+  "line": {
+    "name": "Blue Line",
+    "colour": "#0057B8"
+  },
+  "stations": [
+    {
+      "code": "MAR",
+      "name": "Marina"
+    },
+    {
+      "code": "NAT",
+      "name": "National Theatre"
+    },
+    {
+      "code": "IGA",
+      "name": "Iganmu"
+    },
+    {
+      "code": "ALA",
+      "name": "Alaba"
+    },
+    {
+      "code": "MIL",
+      "name": "Mile 2"
+    }
+  ]
+}
