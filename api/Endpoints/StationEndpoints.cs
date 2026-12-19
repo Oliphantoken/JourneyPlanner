@@ -4,8 +4,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace api.Endpoints;
 
+/// <summary>
+/// Read-only station endpoints, grouped under /api/stations.
+/// Responses use DTOs and never expose database entities. Stations are addressed by Code, not Id.
+/// </summary>
 public static class StationEndpoints
 {
+    /// <summary>
+    /// Registers GET /api/stations (the ordered list) and GET /api/stations/{code} (one station's detail).
+    /// </summary>
+    /// <param name="app">The route builder to add the endpoints to.</param>
+    /// <returns>The same route builder, so calls can be chained.</returns>
     public static IEndpointRouteBuilder MapStationEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/stations").WithTags("Stations");
@@ -14,6 +23,10 @@ public static class StationEndpoints
         return app;
     }
 
+    /// <summary>
+    /// Returns every station on every line, ordered by line name and then sequence.
+    /// Read-only, so it uses no change tracking.
+    /// </summary>
     private static async Task<IResult> ListAsync(AppDbContext db, CancellationToken ct)
     {
         var items = await (
@@ -27,6 +40,12 @@ public static class StationEndpoints
         return Results.Ok(items);
     }
 
+    /// <summary>
+    /// Returns one station with its lines, platforms and facilities.
+    /// The code is matched case-insensitively. An unknown code returns 404 in problem details format,
+    /// with a plain-language message.
+    /// </summary>
+    /// <param name="code">The station code from the URL, such as MAR or mar.</param>
     private static async Task<IResult> DetailAsync(string code, AppDbContext db, CancellationToken ct)
     {
         var normalised = code.Trim().ToUpper();

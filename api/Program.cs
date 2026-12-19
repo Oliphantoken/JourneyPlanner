@@ -1,6 +1,7 @@
 using api.Data;
 using api.Data.Seed;
 using api.Endpoints;
+using api.Labels;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")); 
 });
 
+var freshness = builder.Configuration.GetSection("Freshness").Get<FreshnessOptions>() ?? new FreshnessOptions();
+builder.Services.AddSingleton(freshness);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<StatusService>();
 
 
 //----------------------------------------------

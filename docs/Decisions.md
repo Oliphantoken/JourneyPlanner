@@ -86,3 +86,42 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - Enums are returned as text.
 - An empty facility list means no data. The front end must show it as Unknown, never as "none" or "accessible".
 - Errors use the standard problem details format with a plain-language message.
+
+
+## API decisions (Step 10)
+
+- The API returns small response types (DTOs), never database entities. This avoids circular references and keeps internal fields private.
+- Stations are addressed by `Code` in URLs, not by database `Id`. Codes are permanent and ids are not.
+- Station codes are matched case-insensitively, so `MAR` and `mar` return the same station.
+- Station and station-list endpoints are read-only. Reads use `AsNoTracking`.
+- Endpoints are grouped under `/api/stations` and kept in `Endpoints/StationEndpoints.cs`, so `Program.cs` stays small.
+- `GET /api/stations` returns the line's stations in sequence order, with the line name and colour.
+- `GET /api/stations/{code}` returns the station, its lines, its platforms and its facilities. It doesn't yet include observations or status labels, which come in Step 11.
+- Enum values are returned as text.
+- Property names in JSON use camelCase.
+- An empty `platforms` or `facilities` list means no data. The front end must show this as Unknown, never as "none" or "accessible".
+- An unknown station code returns a 404 in the standard problem details format, with a plain-language message such as "No station with code 'X'."
+- The API holds no personal data, and nothing in these responses identifies a person.
+- Request examples are kept in `stations.http` and summarised in the README under "API".
+
+## Status label rules (Step 11)
+
+- The only labels are Verified, Reported, Stale and Unknown. The app never shows a bare "accessible".
+- Stale is computed when data is read and is never stored.
+- Freshness limits: 90 days for facility and platform data, 48 hours for outage reports. Both are set in `appsettings.json` under `Freshness`, not hard-coded.
+- A limit is inclusive: evidence exactly 90 days old (or an outage exactly 48 hours old) is still fresh. One minute older is Stale.
+- Facility labels are chosen from observations in this order:
+  1. The newest fresh Verified observation gives Verified.
+  2. Otherwise the newest fresh Reported observation gives Reported.
+  3. If observations exist but all are older than the limit, the label is Stale. The result keeps the last source, date, age and value.
+  4. If there are no usable observations, the label is Unknown.
+- Observations with status Unknown never count as evidence.
+- Verified is allowed only from OfficialPage or SiteVisit. If a Verified observation has any other source, the service treats it as Reported. The database constraint already blocks this, so this is a second layer.
+- Conflict rule: if a fresh Reported observation is newer than the latest fresh Verified one and their `Present` values differ, the label is Reported and the result is flagged as a conflict.
+- Observations or outage reports dated in the future are ignored.
+- Outage labels: an open official outage (OfficialPage or SiteVisit) is Verified. An open community outage is Reported. Any other origin is treated as a community report.
+- An open outage older than 48 hours is Stale, is shown with its age, and does not exclude the facility from routing.
+- Only open, non-stale outages affect routing.
+- A resolved outage is not an outage. It's kept for history and has no label.
+- The service is pure logic: it takes plain input records and an injected clock, and it never reads the database.
+- Every rule above has an automated test, including both sides of each time limit.
