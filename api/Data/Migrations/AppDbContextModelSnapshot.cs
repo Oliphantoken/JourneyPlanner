@@ -265,6 +265,50 @@ namespace api.Data.Migrations
                     b.ToTable("Stations");
                 });
 
+            modelBuilder.Entity("api.Entities.StationNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CheckedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("StationId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StationId");
+
+                    b.ToTable("StationNotes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_stationnote_verified_source", "\"Status\" <> 'Verified' OR \"Source\" IN ('OfficialPage','SiteVisit')");
+                        });
+                });
+
             modelBuilder.Entity("api.Entities.FacilityObservation", b =>
                 {
                     b.HasBaseType("api.Entities.Observation");
@@ -365,6 +409,17 @@ namespace api.Data.Migrations
                     b.Navigation("Station");
                 });
 
+            modelBuilder.Entity("api.Entities.StationNote", b =>
+                {
+                    b.HasOne("api.Entities.Station", "Station")
+                        .WithMany("Notes")
+                        .HasForeignKey("StationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Station");
+                });
+
             modelBuilder.Entity("api.Entities.FacilityObservation", b =>
                 {
                     b.HasOne("api.Entities.Facility", "Facility")
@@ -411,6 +466,8 @@ namespace api.Data.Migrations
                     b.Navigation("Facilities");
 
                     b.Navigation("LineStations");
+
+                    b.Navigation("Notes");
 
                     b.Navigation("Platforms");
                 });
