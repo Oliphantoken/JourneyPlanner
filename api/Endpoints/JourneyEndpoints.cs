@@ -1,12 +1,13 @@
 using api.Data;
 using api.Journeys;
+using api.Labels;
 using Microsoft.EntityFrameworkCore;
 
 namespace api.Endpoints;
 
 /// <summary>
 /// Journey search endpoint, at /api/journeys. Read-only.
-/// Step-free labels, directions and messages are added in later steps.
+/// Includes the step-free finding for the origin and destination stations. Plain-language messages and directions are added in a later step.
 /// </summary>
 public static class JourneyEndpoints
 {
@@ -28,9 +29,14 @@ public static class JourneyEndpoints
     /// </summary>
     /// <param name="from">Origin station code.</param>
     /// <param name="to">Destination station code.</param>
+    /// <param name="stepFree">Whether to include the step-free finding. Defaults to true; send false to skip it.</param>
     /// <param name="db">The database context.</param>
+    /// <param name="statuses">The status service that decides every label.</param>
+    /// <param name="clock">The clock, used to find outages that are still open.</param>
     /// <param name="ct">Cancellation token.</param>
-    private static async Task<IResult> PlanAsync(string? from, string? to, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> PlanAsync(
+        string? from, string? to, bool? stepFree,
+        AppDbContext db, StatusService statuses, TimeProvider clock, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to))
             return Problem(400, "Missing station", "Both 'from' and 'to' station codes are required.");
@@ -79,7 +85,13 @@ public static class JourneyEndpoints
         ).ToListAsync(ct);
 
         var plan = JourneyPlanner.Plan(line.Name, line.Colour, stops, fromStation.Code, toStation.Code);
-        return Results.Ok(plan);
+        if (stepFree == false)
+            return Results.Ok(new JourneyResponse(plan, null));
+
+        var origin = await StationDetailLoader.LoadAsync(fromStation.Code, db, statuses, clock, ct);
+        var destination = await StationDetailLoader.LoadAsync(toStation.Code, db, statuses, clock, ct);
+
+        return Results.Ok(new JourneyResponse(plan, StepFreeAssessor.Assess(origin!, destination!)));
     }
 
     private static IResult Problem(int status, string title, string detail) =>

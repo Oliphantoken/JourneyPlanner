@@ -17,3 +17,28 @@ GET {{host}}/api/journeys?from=MAR
 
 ### Unknown station (404)
 GET {{host}}/api/journeys?from=MAR&to=XXX
+
+
+### Marina to Mile 2: both Reported, so Documented with label Reported
+GET {{host}}/api/journeys?from=MAR&to=MIL
+
+### Marina to Alaba: Alaba is Unknown, so the journey is Unknown
+GET {{host}}/api/journeys?from=MAR&to=ALA
+
+### Alaba to Marina: same finding in the other direction
+GET {{host}}/api/journeys?from=ALA&to=MAR
+
+### National Theatre to Iganmu: both Reported
+GET {{host}}/api/journeys?from=NAT&to=IGA
+
+### Skip the step-free finding (stepFree is null)
+GET {{host}}/api/journeys?from=MAR&to=MIL&stepFree=false
+
+### Same station (400)
+GET {{host}}/api/journeys?from=MAR&to=MAR
+
+### Missing parameter (400)
+GET {{host}}/api/journeys?from=MAR
+
+### Unknown station (404)
+GET {{host}}/api/journeys?from=MAR&to=XXX

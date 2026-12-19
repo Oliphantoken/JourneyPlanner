@@ -160,3 +160,14 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - Level boarding and station caveats are stored as station notes, each with its own source, status and date.
 - Outage expiry stays at 48 hours. The research suggests 72 hours, and the team may revisit this.
 - Because every record is Reported or Unknown, no journey can be Verified until a site visit or official page is recorded.
+
+## Journey step-free finding (Step 15)
+
+- Only the origin and destination stations are assessed. On one line the intermediate stations are not entered. The ride itself is not assessed, and level boarding is a station note.
+- Only lifts and ramps count. Other facility types are ignored.
+- A station takes the weakest label among its lifts and ramps (Verified, Reported, Stale, Unknown, strongest first). A journey takes the weakest label of its two stations.
+- Outcomes, best to worst: Documented, NeedsCheck, Unknown, NoSuitableRoute. A journey takes the worst one.
+- NoSuitableRoute only when fresh Verified or Reported evidence says a lift or ramp is not present, or an open, non-stale outage affects it. Stale or unknown evidence never blocks a route. It asks for a check, or says the information is unavailable.
+- This rule is deliberately cautious. Any blocked lift or ramp blocks the station, because the data doesn't say which combinations form a complete path. This can be refined later.
+- Documented means "listed in station records as of this date", never "working now". No outcome or label is called "accessible".
+- A conflict between records is flagged and does not change the label.
