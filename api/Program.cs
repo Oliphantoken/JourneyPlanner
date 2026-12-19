@@ -36,28 +36,10 @@ if (app.Environment.IsDevelopment())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var seedPath = Path.Combine(AppContext.BaseDirectory, "Data", "Seed", "blue-line.json");
     await BlueLineSeeder.SeedAsync(db, seedPath);
+    await StationDataSeeder.SeedAsync(db, Path.Combine(AppContext.BaseDirectory, "Data", "Seed", "station-data.json"));
 }
 
 app.UseHttpsRedirection();
-
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
 
 app.MapGet("/health", async (AppDbContext context) =>
 {
@@ -71,12 +53,8 @@ app.MapGet("/health", async (AppDbContext context) =>
 });
 
 app.MapStationEndpoints();
+app.MapJourneyEndpoints();
 
 //----------------------------------------------
 app.Run();
 //----------------------------------------------
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

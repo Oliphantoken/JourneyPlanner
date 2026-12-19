@@ -1,0 +1,19 @@
+@host = http://localhost:5134
+
+### Forward journey
+GET {{host}}/api/journeys?from=MAR&to=ALA
+
+### Reverse journey (stops reversed, direction towards Marina)
+GET {{host}}/api/journeys?from=ALA&to=MAR
+
+### Lowercase codes
+GET {{host}}/api/journeys?from=mar&to=mil
+
+### Same station (400)
+GET {{host}}/api/journeys?from=MAR&to=MAR
+
+### Missing parameter (400)
+GET {{host}}/api/journeys?from=MAR
+
+### Unknown station (404)
+GET {{host}}/api/journeys?from=MAR&to=XXX

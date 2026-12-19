@@ -12,5 +12,6 @@ public class Station {
     public List<Facility> Facilities { get; set; } = new();
     public List<Platform> Platforms { get; set; } = new();
     public List<LineStation> LineStations { get; set; } = new();
+    public List<StationNote> Notes { get; set; } = new();
 
 }

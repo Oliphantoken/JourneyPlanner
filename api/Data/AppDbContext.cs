@@ -17,6 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<Observation> Observations => Set<Observation>();
     public DbSet<OutageReport> OutageReports => Set<OutageReport>();
+    public DbSet<StationNote> StationNotes => Set<StationNote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -125,7 +126,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.ToTable("OutageReports", t =>
             {
-                t.HasCheckConstraint("ck_outage_origin","\"Origin\" IN ('OfficialPage','SiteVisit','CommunityReport')");
+                t.HasCheckConstraint("ck_outage_origin", "\"Origin\" IN ('OfficialPage','SiteVisit','CommunityReport')");
                 t.HasCheckConstraint("ck_outage_resolved_after_reported", "\"ResolvedAtUtc\" IS NULL OR \"ResolvedAtUtc\" >= \"ReportedAtUtc\"");
             });
 
@@ -139,6 +140,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
              .OnDelete(DeleteBehavior.Cascade);
 
             e.HasIndex(x => new { x.FacilityId, x.ResolvedAtUtc });
+        });
+
+        modelBuilder.Entity<StationNote>(e =>
+        {
+            e.ToTable("StationNotes", t => t.HasCheckConstraint("ck_stationnote_verified_source",
+                "\"Status\" <> 'Verified' OR \"Source\" IN ('OfficialPage','SiteVisit')"));
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Source).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Text).HasMaxLength(500);
+            e.HasOne(x => x.Station).WithMany(s => s.Notes)
+             .HasForeignKey(x => x.StationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.StationId);
         });
 
 

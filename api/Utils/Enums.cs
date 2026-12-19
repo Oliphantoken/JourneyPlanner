@@ -23,7 +23,7 @@ public enum FacilityType {
 /// PhoneCall, Photo and CommunityReport can only ever be Reported.
 /// </summary>
 public enum SourceType {
-    OfficialPage, SiteVisit, PhoneCall, Photo, CommunityReport
+    OfficialPage, SiteVisit, PhoneCall, Photo, CommunityReport, DeskAudit
 }
 
 /// <summary>

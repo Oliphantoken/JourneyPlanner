@@ -125,3 +125,38 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - A resolved outage is not an outage. It's kept for history and has no label.
 - The service is pure logic: it takes plain input records and an injected clock, and it never reads the database.
 - Every rule above has an automated test, including both sides of each time limit.
+
+## Labels in the station API (Step 12)
+
+- Each facility and each platform in `GET /api/stations/{code}` carries a `status` object: label, reason, source, checkedAtUtc, ageHours, present and hasConflict.
+- A facility or platform with no usable evidence returns label Unknown with reason NoEvidence. It is never omitted and never shown as "none".
+- Platform observations carry no `Present` value, so platform labels never have a conflict flag.
+- Each facility also carries an `outages` list of open outages only, each with label, reason, reportedAtUtc, ageHours, issue, isSample and affectsRouting. Resolved outages are not returned.
+- Outage notes are not returned by this endpoint.
+- A sample outage returns `isSample: true`, and the interface must label it "sample data".
+- All label text comes from the status service. The endpoint adds no wording of its own.
+- Observations and outages are loaded in a fixed number of queries for the whole station, not one query per facility.
+- Enums are returned as text and ages as whole hours.
+
+
+## Journey search (Step 13)
+
+- A journey on one line is the stations between the two ends, in travel order. There are no transfers.
+- Every journey has three legs: EnterStation, Ride, ExitStation. Step-free labels attach to the station legs in Step 14.
+- Direction text comes from the data ("towards" the last or first station on the line), never hard-coded.
+- Ride time is the sum of sourced MinutesToNext values and is null if any segment is missing. It is never estimated.
+- MinutesToNext belongs to the lower-sequence station of each pair, so both directions use the same figures.
+- Station codes are case-insensitive. Missing or identical codes return 400. Unknown stations, or no shared line, return 404 in problem details format with a plain-language message.
+- The planner is pure logic with no database access, and has tests for all 20 station pairs.
+
+## Real station data (Step 14)
+
+- Source: the "Lagos Transit Accessibility Data Sheets (Completed Desk Audit, through 2026)", Sheet A, Blue Line. The original sheet is kept in docs/sources/.
+- All records use the new source type DeskAudit, which can never be Verified. Their stored status is Reported, or Unknown for Alaba.
+- Check date: 1 December 2026. The sheet gives only the month, so the day is set to the first and the observation note says so.
+- Alaba is stored as Unknown, because the sheet tags it stale and needs a live lift check. Stale is never stored.
+- Verified keeps the research document's meaning: supported by the desk audit or source, not a guarantee of current operation. Wording must say "listed in station records; current operating status not confirmed" and never "lift working now".
+- Only facts the sheet states are seeded. Lift counts, platforms, levels, journey times and station areas are not seeded.
+- Level boarding and station caveats are stored as station notes, each with its own source, status and date.
+- Outage expiry stays at 48 hours. The research suggests 72 hours, and the team may revisit this.
+- Because every record is Reported or Unknown, no journey can be Verified until a site visit or official page is recorded.

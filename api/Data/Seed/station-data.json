@@ -1,0 +1,159 @@
+{
+  "source": "DeskAudit",
+  "checkedAtUtc": "2026-12-01T00:00:00Z",
+  "stations": [
+    {
+      "code": "MAR",
+      "facilities": [
+        {
+          "type": "Lift",
+          "locationText": "Ground to ticket hall; elevated platform",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        },
+        {
+          "type": "Ramp",
+          "locationText": "Set far from CMS bridge descent",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        }
+      ],
+      "notes": [
+        {
+          "kind": "EntranceNote",
+          "text": "Street-to-ticket-hall has a ramp and ground-floor elevator. Field audits note the ramp is located far from the CMS bridge entry point.",
+          "status": "Reported"
+        },
+        {
+          "kind": "LevelBoarding",
+          "text": "Level boarding: yes, with a minimal gap and audio-visual alerts.",
+          "status": "Reported"
+        }
+      ]
+    },
+    {
+      "code": "NAT",
+      "facilities": [
+        {
+          "type": "Lift",
+          "locationText": "Ground to ticket hall; elevated platform",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        },
+        {
+          "type": "Ramp",
+          "locationText": "Street to unpaid ticket hall",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        }
+      ],
+      "notes": [
+        {
+          "kind": "AccessNote",
+          "text": "Per LAMATA's Jan 2026 Charter, platform is elevated and reached via ground-floor elevator or ramp to the ticket hall.",
+          "status": "Reported"
+        },
+        {
+          "kind": "LevelBoarding",
+          "text": "Level boarding: yes.",
+          "status": "Reported"
+        }
+      ]
+    },
+    {
+      "code": "IGA",
+      "facilities": [
+        {
+          "type": "Lift",
+          "locationText": "Ticket hall down to platform",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        },
+        {
+          "type": "Ramp",
+          "locationText": "Street to unpaid ticket hall",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        }
+      ],
+      "notes": [
+        {
+          "kind": "AccessNote",
+          "text": "Step-free ramp into unpaid ticket hall, wide Cowry-card gate, and staff-assisted elevator down to train platform.",
+          "status": "Reported"
+        },
+        {
+          "kind": "LevelBoarding",
+          "text": "Level boarding: yes.",
+          "status": "Reported"
+        }
+      ]
+    },
+    {
+      "code": "ALA",
+      "facilities": [
+        {
+          "type": "Lift",
+          "locationText": "Ticket hall down to platform",
+          "status": "Unknown",
+          "note": "Desk audit tags this record stale: needs live lift check. Sheet lists the elevator and ramp as present. Dated December 2026 (day not recorded; set to 1 December 2026)."
+        },
+        {
+          "type": "Ramp",
+          "locationText": "Street to unpaid ticket hall",
+          "status": "Unknown",
+          "note": "Desk audit tags this record stale: needs live lift check. Sheet lists the elevator and ramp as present. Dated December 2026 (day not recorded; set to 1 December 2026)."
+        }
+      ],
+      "notes": [
+        {
+          "kind": "AccessNote",
+          "text": "Standard Blue Line layout (street ramp + wide turnstile + paid-side elevator). Surrounding roadside walkways often have crowding/access barriers.",
+          "status": "Unknown"
+        },
+        {
+          "kind": "LevelBoarding",
+          "text": "Level boarding: yes.",
+          "status": "Unknown"
+        }
+      ]
+    },
+    {
+      "code": "MIL",
+      "facilities": [
+        {
+          "type": "Lift",
+          "locationText": "Ticket hall down to platform",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        },
+        {
+          "type": "Ramp",
+          "locationText": "Located on far side of station",
+          "status": "Reported",
+          "note": "Desk audit, December 2026 (day not recorded; set to 1 December 2026).",
+          "present": true
+        }
+      ],
+      "notes": [
+        {
+          "kind": "DetourWarning",
+          "text": "Field audit warns wheelchair users must skirt around to the opposite side of the station complex to reach the ramp up to ticketing.",
+          "status": "Reported"
+        },
+        {
+          "kind": "LevelBoarding",
+          "text": "Level boarding: yes.",
+          "status": "Reported"
+        }
+      ]
+    }
+  ]
+}

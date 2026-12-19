@@ -3,7 +3,7 @@
 ### List the Blue Line stations in order
 GET {{host}}/api/stations
 
-### Detail, upper-case code
+### A seeded station with no data yet: facilities and platforms are empty lists, which means Unknown
 GET {{host}}/api/stations/MAR
 
 ### Detail, lower-case code (must give the same result)
@@ -11,3 +11,4 @@ GET {{host}}/api/stations/mar
 
 ### Unknown code (must return 404 with a plain message)
 GET {{host}}/api/stations/XYZ
+
