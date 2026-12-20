@@ -14,25 +14,25 @@ public class MapperTests
             StatusLabel.Stale, StatusReason.AllEvidenceOlderThanLimit, "SiteVisit",
             new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc), TimeSpan.FromHours(25.9), true, false);
 
-        var DTO = StatusDTOMapper.ToDTO(result);
+        var dto = StatusDTOMapper.ToDTO(result);
 
-        Assert.Equal("Stale", DTO.Label);
-        Assert.Equal("AllEvidenceOlderThanLimit", DTO.Reason);
-        Assert.Equal(25, DTO.AgeHours);
-        Assert.True(DTO.Present);
+        Assert.Equal("Stale", dto.Label);
+        Assert.Equal("AllEvidenceOlderThanLimit", dto.Reason);
+        Assert.Equal(25, dto.AgeHours);
+        Assert.True(dto.Present);
     }
 
     [Fact]
     public void ToDTO_for_unknown_has_no_source_date_or_age()
     {
-        var DTO = StatusDTOMapper.ToDTO(StatusResult.Unknown(StatusReason.NoEvidence));
+        var dto = StatusDTOMapper.ToDTO(StatusResult.Unknown(StatusReason.NoEvidence));
 
-        Assert.Equal("Unknown", DTO.Label);
-        Assert.Equal("NoEvidence", DTO.Reason);
-        Assert.Null(DTO.Source);
-        Assert.Null(DTO.CheckedAtUtc);
-        Assert.Null(DTO.AgeHours);
-        Assert.False(DTO.HasConflict);
+        Assert.Equal("Unknown", dto.Label);
+        Assert.Equal("NoEvidence", dto.Reason);
+        Assert.Null(dto.Source);
+        Assert.Null(dto.CheckedAtUtc);
+        Assert.Null(dto.AgeHours);
+        Assert.False(dto.HasConflict);
     }
 
     [Fact]
@@ -78,14 +78,14 @@ public class MapperTests
         var status = new OutageStatus(
             StatusLabel.Reported, true, true, StatusReason.OutageCommunityOpen, TimeSpan.FromHours(5.5));
 
-        var DTO = StatusDTOMapper.ToOutageDTO(report, status);
+        var dto = StatusDTOMapper.ToOutageDTO(report, status);
 
-        Assert.Equal(7, DTO.Id);
-        Assert.Equal("Reported", DTO.Label);
-        Assert.Equal("OutOfService", DTO.Issue);
-        Assert.Equal(5, DTO.AgeHours);
-        Assert.True(DTO.IsSample);
-        Assert.True(DTO.AffectsRouting);
+        Assert.Equal(7, dto.Id);
+        Assert.Equal("Reported", dto.Label);
+        Assert.Equal("OutOfService", dto.Issue);
+        Assert.Equal(5, dto.AgeHours);
+        Assert.True(dto.IsSample);
+        Assert.True(dto.AffectsRouting);
         Assert.DoesNotContain(
             typeof(OutageDTO).GetProperties(), p => p.Name.Equals("Note", StringComparison.OrdinalIgnoreCase));
     }

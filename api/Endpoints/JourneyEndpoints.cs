@@ -7,7 +7,7 @@ namespace api.Endpoints;
 
 /// <summary>
 /// Journey search endpoint, at /api/journeys. Read-only.
-/// Includes the step-free finding for the origin and destination stations. Plain-language messages and directions are added in a later step.
+/// Includes the step-free finding for the origin and destination stations. Also returns plain-language steps and messages.
 /// </summary>
 public static class JourneyEndpoints
 {
@@ -86,12 +86,13 @@ public static class JourneyEndpoints
 
         var plan = JourneyPlanner.Plan(line.Name, line.Colour, stops, fromStation.Code, toStation.Code);
         if (stepFree == false)
-            return Results.Ok(new JourneyResponse(plan, null));
+            return Results.Ok(new JourneyResponseDTO(plan, null, JourneyGuideBuilder.Build(plan, null)));
 
         var origin = await StationDetailLoader.LoadAsync(fromStation.Code, db, statuses, clock, ct);
         var destination = await StationDetailLoader.LoadAsync(toStation.Code, db, statuses, clock, ct);
 
-        return Results.Ok(new JourneyResponse(plan, StepFreeAssessor.Assess(origin!, destination!)));
+        var assessment = StepFreeAssessor.Assess(origin!, destination!);
+        return Results.Ok(new JourneyResponseDTO(plan, assessment, JourneyGuideBuilder.Build(plan, assessment)));
     }
 
     private static IResult Problem(int status, string title, string detail) =>

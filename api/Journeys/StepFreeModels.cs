@@ -64,6 +64,14 @@ public record StepFreeIssue(
     DateTime? CheckedAtUtc);
 
 /// <summary>
+/// A lift or ramp at a station, as listed in its records.
+/// </summary>
+/// <param name="Type">The facility type, such as Lift or Ramp.</param>
+/// <param name="LocationText">Where it is, as written in the research. Null if unknown.</param>
+/// <param name="Label">The facility's own label: Verified, Reported, Stale or Unknown.</param>
+public record StepFreeFacility(string Type, string? LocationText, string Label);
+
+/// <summary>
 /// The step-free finding for one station on the journey.
 /// </summary>
 /// <param name="Role">Origin or Destination.</param>
@@ -75,7 +83,8 @@ public record StepFreeIssue(
 /// <param name="CheckedAtUtc">When that evidence was checked. Null when Unknown.</param>
 /// <param name="AgeHours">Age of that evidence in whole hours. Null when Unknown.</param>
 /// <param name="Issues">Every finding behind the outcome. Empty when nothing needs flagging.</param>
-/// <param name="Notes">The station's notes, passed through for the directions and messages step.</param>
+/// <param name="Notes">The station's notes, passed through for the directions and messages.</param>
+/// <param name="Facilities">The station's lifts and ramps that were assessed.</param>
 public record StationAssessment(
     string Role,
     string StationCode,
@@ -86,7 +95,8 @@ public record StationAssessment(
     DateTime? CheckedAtUtc,
     int? AgeHours,
     List<StepFreeIssue> Issues,
-    List<StationNoteDTO> Notes);
+    List<StationNoteDTO> Notes,
+    List<StepFreeFacility> Facilities);
 
 /// <summary>
 /// The step-free finding for the whole journey.
@@ -103,4 +113,5 @@ public record StepFreeAssessment(StepFreeOutcome Outcome, string Label, List<Sta
 /// </summary>
 /// <param name="Plan">The planned journey.</param>
 /// <param name="StepFree">The step-free finding. Null when the caller sent stepFree=false.</param>
-public record JourneyResponse(JourneyPlan Plan, StepFreeAssessment? StepFree);
+/// <param name="Guide">Plain-language steps and messages built from the plan and the finding.</param>
+public record JourneyResponseDTO(JourneyPlan Plan, StepFreeAssessment? StepFree, JourneyGuideDTO Guide);

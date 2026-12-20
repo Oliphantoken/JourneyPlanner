@@ -171,3 +171,17 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - This rule is deliberately cautious. Any blocked lift or ramp blocks the station, because the data doesn't say which combinations form a complete path. This can be refined later.
 - Documented means "listed in station records as of this date", never "working now". No outcome or label is called "accessible".
 - A conflict between records is flagged and does not change the label.
+
+
+## Directions and messages (Step 16)
+
+- All wording comes from fixed templates filled from data. There is no free text and no AI in this step. The templates are the fallback for later AI rewording.
+- Wording never says "accessible" or "working now". A Documented outcome reads "listed in station records", and every guide ends with a sentence saying it is not a live check.
+- Directions have three steps: start at the origin, take the line in the stated direction for N stops, and get off at the destination. Ride minutes appear only when sourced.
+- Lifts and ramps are listed in a step using the research sheet's own location wording. Stations with Unknown or blocked findings list no facilities.
+- Messages are Warning (open outage, facility not present), Caution (stale, unknown, conflict, no facility records, detour notes) or Info (source and date, other notes). Messages about the same issue at one station are grouped, such as "lift and ramp".
+- Every station gets a source line: label, source and check date.
+- Every station note is shown with its own label, source and date.
+- Dates read like "1 December 2026".
+- `stepFree=false` returns a route-only guide with no messages.
+- Names for data transfer types use a capital-letter `DTO` suffix.

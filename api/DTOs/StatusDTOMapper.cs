@@ -10,7 +10,7 @@ namespace api.DTOs;
 public static class StatusDTOMapper
 {
     /// <summary>
-    /// Maps a facility or platform status result to a StatusDto.
+    /// Maps a facility or platform status result to a StatusDTO.
     /// </summary>
     /// <param name="r">The result from the status service.</param>
     public static StatusDTO ToDTO(StatusResult r) =>
@@ -21,11 +21,10 @@ public static class StatusDTOMapper
             r.CheckedAtUtc,
             WholeHours(r.Age),
             r.Present,
-            r.HasConflict
-        );
+            r.HasConflict);
 
     /// <summary>
-    /// Maps an open outage and its computed status to an OutageDto.
+    /// Maps an open outage and its computed status to an OutageDTO.
     /// Call this only for outages where the status says IsOpen, so Label and Age are present.
     /// </summary>
     /// <param name="report">The stored outage report.</param>

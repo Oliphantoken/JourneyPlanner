@@ -47,7 +47,8 @@ public static class StepFreeAssessor
             return new StationAssessment(
                 role, station.Code, station.Name, StepFreeOutcome.Unknown, "Unknown", null, null, null,
                 new List<StepFreeIssue> { new(StepFreeIssueCode.NoStepFreeFacilityData, null, null, null, null) },
-                station.Notes);
+                station.Notes,
+                new List<StepFreeFacility>());
         }
 
         var issues = new List<StepFreeIssue>();
@@ -91,7 +92,8 @@ public static class StepFreeAssessor
 
         return new StationAssessment(
             role, station.Code, station.Name, outcome, weakest.Label,
-            weakest.Source, weakest.CheckedAtUtc, weakest.AgeHours, issues, station.Notes);
+            weakest.Source, weakest.CheckedAtUtc, weakest.AgeHours, issues, station.Notes,
+            facilities.Select(f => new StepFreeFacility(f.Type, f.LocationText, f.Status.Label)).ToList());
     }
 
     private static StepFreeIssue Issue(StepFreeIssueCode code, FacilityDTO f) =>
