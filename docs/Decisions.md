@@ -185,3 +185,13 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - Dates read like "1 December 2026".
 - `stepFree=false` returns a route-only guide with no messages.
 - Names for data transfer types use a capital-letter `DTO` suffix.
+
+## Backend support for the screens (Step 17)
+
+- The UI shows the stored label. Desk-audit stations show "Reported" and Alaba shows "Unknown".
+- Only the one real route per search is shown. There is no alternate-elevator route, because no data supports one.
+- The OpenRoute AI panel and its button are removed from the prototype until the AI step.
+- Station names stay as stored, such as "Marina", with no "Station" suffix.
+- Stations have an Area, copied from the research sheet. The station list returns each station's area, label, step-free outcome, open outage count and a sample-outage flag, using the same rules as a journey.
+- Journey directions have a title and a body for each step. The wording says "elevator", never "lift", to match the research sheet and the screens.
+- Outage reporting and the Reports screens are part of the prototype (Steps 18 and 22).

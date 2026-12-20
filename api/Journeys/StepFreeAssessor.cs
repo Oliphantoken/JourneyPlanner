@@ -38,7 +38,13 @@ public static class StepFreeAssessor
             stations);
     }
 
-    private static StationAssessment AssessStation(string role, StationDetail station)
+    /// <summary>
+    /// Assesses one station on its own, using the same rules as a journey.
+    /// The Stations screen uses it so a station's badge always matches what a journey would say.
+    /// </summary>
+    /// <param name="role">Origin, Destination, or any label for the caller's use.</param>
+    /// <param name="station">The station, with labels already computed.</param>
+    public static StationAssessment AssessStation(string role, StationDetail station)
     {
         var facilities = station.Facilities.Where(f => StepFreeTypes.Contains(f.Type)).ToList();
 

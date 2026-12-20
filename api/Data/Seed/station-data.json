@@ -4,6 +4,7 @@
   "stations": [
     {
       "code": "MAR",
+      "area": "CMS / Lagos Island",
       "facilities": [
         {
           "type": "Lift",
@@ -35,6 +36,7 @@
     },
     {
       "code": "NAT",
+      "area": "Iganmu / Arts Theatre",
       "facilities": [
         {
           "type": "Lift",
@@ -66,6 +68,7 @@
     },
     {
       "code": "IGA",
+      "area": "Apapa-Oshodi / Iganmu",
       "facilities": [
         {
           "type": "Lift",
@@ -97,6 +100,7 @@
     },
     {
       "code": "ALA",
+      "area": "Orile-Iganmu / Alaba",
       "facilities": [
         {
           "type": "Lift",
@@ -126,6 +130,7 @@
     },
     {
       "code": "MIL",
+      "area": "Mile 2 Interchange",
       "facilities": [
         {
           "type": "Lift",

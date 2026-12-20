@@ -1,7 +1,7 @@
 using System.Text.Json;
 using api.Entities;
-using api.Utils;
 using Microsoft.EntityFrameworkCore;
+using api.Utils;
 
 namespace api.Data.Seed;
 
@@ -21,9 +21,10 @@ public record SeedNoteData(string Kind, string Text, string Status);
 
 /// <summary>The facilities and notes for one station.</summary>
 /// <param name="Code">The station code the data belongs to.</param>
+/// <param name="Area">The station's area in plain words, copied from the research sheet.</param>
 /// <param name="Facilities">The station's facilities.</param>
 /// <param name="Notes">The station's notes.</param>
-public record SeedStationData(string Code, List<SeedFacilityData> Facilities, List<SeedNoteData> Notes);
+public record SeedStationData(string Code, string? Area, List<SeedFacilityData> Facilities, List<SeedNoteData> Notes);
 
 /// <summary>The whole station data file.</summary>
 /// <param name="Source">The SourceType name that applies to every record in the file.</param>
@@ -63,6 +64,9 @@ public static class StationDataSeeder
             var station = await db.Stations.FirstOrDefaultAsync(s => s.Code == item.Code, ct)
                           ?? throw new InvalidOperationException(
                               $"Station '{item.Code}' not found. Run the line seed first.");
+
+            if (item.Area is not null && station.Area != item.Area)
+                station.Area = item.Area;
 
             foreach (var f in item.Facilities)
             {

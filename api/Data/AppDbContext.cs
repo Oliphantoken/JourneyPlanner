@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(x => x.Name).HasMaxLength(100).IsRequired();
             e.Property(x => x.Code).HasMaxLength(10).IsRequired();
+            e.Property(x => x.Area).HasMaxLength(100);
             e.HasIndex(x => x.Code).IsUnique();
         });
 

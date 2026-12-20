@@ -24,8 +24,9 @@ public enum MessageSeverity
 /// <param name="Order">The step's position, starting at 1.</param>
 /// <param name="Kind">Whether this step is entering, riding or exiting.</param>
 /// <param name="StationCode">The station the step is at, or starts at for a ride.</param>
-/// <param name="Text">The step in plain language.</param>
-public record GuideStepDTO(int Order, LegKind Kind, string StationCode, string Text);
+/// <param name="Title">A short heading for the step, such as "Start at Marina".</param>
+/// <param name="Text">The step in plain language, without repeating the title.</param>
+public record GuideStepDTO(int Order, LegKind Kind, string StationCode, string Title, string Text);
 
 /// <summary>
 /// One message about the journey's step-free information.

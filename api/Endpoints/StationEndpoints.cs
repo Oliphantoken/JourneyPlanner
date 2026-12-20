@@ -1,5 +1,6 @@
 using api.Data;
 using api.DTOs;
+using api.Journeys;
 using api.Labels;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ namespace api.Endpoints;
 public static class StationEndpoints
 {
     /// <summary>
-    /// Registers GET /api/stations (the ordered list) and GET /api/stations/{code} (one station's detail).
+    /// Registers GET /api/stations (the ordered list with summaries) and GET /api/stations/{code} (one station's detail).
     /// </summary>
     /// <param name="app">The route builder to add the endpoints to.</param>
     /// <returns>The same route builder, so calls can be chained.</returns>
@@ -26,18 +27,34 @@ public static class StationEndpoints
     }
 
     /// <summary>
-    /// Returns every station on every line, ordered by line name and then sequence.
-    /// Read-only, so it uses no change tracking.
+    /// Returns every station on every line, ordered by line name and then sequence,
+    /// each with its area, label, step-free outcome and open outage summary.
+    /// The summary uses the same loader and rules as the station detail and journey endpoints.
+    /// It loads each station separately, which is fine for a handful of stations.
     /// </summary>
-    private static async Task<IResult> ListAsync(AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListAsync(
+        AppDbContext db, StatusService statuses, TimeProvider clock, CancellationToken ct)
     {
-        var items = await (
+        var rows = await (
             from ls in db.LineStations.AsNoTracking()
             join l in db.Lines.AsNoTracking() on ls.LineId equals l.Id
             join s in db.Stations.AsNoTracking() on ls.StationId equals s.Id
             orderby l.Name, ls.Sequence
-            select new StationListItem(s.Code, s.Name, ls.Sequence, l.Name, l.Colour)
+            select new { s.Code, s.Name, ls.Sequence, LineName = l.Name, LineColour = l.Colour, s.Area }
         ).ToListAsync(ct);
+
+        var items = new List<StationListItemDTO>();
+
+        foreach (var r in rows)
+        {
+            var detail = await StationDetailLoader.LoadAsync(r.Code, db, statuses, clock, ct);
+            var assessment = StepFreeAssessor.AssessStation("Station", detail!);
+            var outages = detail!.Facilities.SelectMany(f => f.Outages).ToList();
+
+            items.Add(new StationListItemDTO(
+                r.Code, r.Name, r.Sequence, r.LineName, r.LineColour, r.Area,
+                assessment.Label, assessment.Outcome, outages.Count, outages.Any(o => o.IsSample)));
+        }
 
         return Results.Ok(items);
     }

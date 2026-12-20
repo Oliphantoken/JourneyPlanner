@@ -1,14 +1,31 @@
+using api.Journeys;
+
 namespace api.DTOs;
 
 /// <summary>
-/// One row of the station list: a station's position on a line.
+/// One row of the station list: a station's position on a line, with the summary the Stations screen shows.
 /// </summary>
 /// <param name="Code">The station's permanent short code, used in URLs.</param>
 /// <param name="Name">The station's display name.</param>
 /// <param name="Sequence">Its position on the line, starting at 1.</param>
 /// <param name="LineName">The name of the line.</param>
 /// <param name="LineColour">The line colour as a hex value. Never the only way to tell lines apart.</param>
-public record StationListItem(string Code, string Name, int Sequence, string LineName, string LineColour);
+/// <param name="Area">The station's area in plain words, such as "CMS / Lagos Island". Null if not recorded.</param>
+/// <param name="Label">Verified, Reported, Stale or Unknown: the weakest label among the station's elevators and ramps.</param>
+/// <param name="Outcome">The station's step-free outcome, using the same rules as a journey.</param>
+/// <param name="OpenOutageCount">How many open outage reports the station's facilities have.</param>
+/// <param name="HasSampleOutage">True when any open outage is sample data. The screen must label it "Sample".</param>
+public record StationListItemDTO(
+    string Code,
+    string Name,
+    int Sequence,
+    string LineName,
+    string LineColour,
+    string? Area,
+    string Label,
+    StepFreeOutcome Outcome,
+    int OpenOutageCount,
+    bool HasSampleOutage);
 
 /// <summary>
 /// A line that serves a station, with the station's position on it.
@@ -114,10 +131,12 @@ public record FacilityDTO(
 /// <param name="Platforms">The station's platforms, each with a status label.</param>
 /// <param name="Facilities">The station's facilities, each with a status label and open outages.</param>
 /// <param name="Notes">The station's notes, each with its own status label.</param>
+/// <param name="Area">The station's area in plain words. Null if not recorded.</param>
 public record StationDetail(
     string Code,
     string Name,
     List<StationLineDTO> Lines,
     List<PlatformDTO> Platforms,
     List<FacilityDTO> Facilities,
-    List<StationNoteDTO> Notes);
+    List<StationNoteDTO> Notes,
+    string? Area = null);

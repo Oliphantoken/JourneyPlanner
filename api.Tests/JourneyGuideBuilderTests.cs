@@ -82,6 +82,38 @@ public class JourneyGuideBuilderTests
     }
 
     [Fact]
+    public void Steps_have_titles_and_the_ride_says_no_change_of_trains()
+    {
+        var g = MarToMil();
+
+        Assert.Equal(new[] { "Start at Marina", "Ride the Blue Line", "Exit at Mile 2" }, g.Steps.Select(s => s.Title));
+        Assert.Contains("You do not need to change trains.", g.Steps[1].Text);
+        Assert.Contains("Then go to the platform for trains towards Mile 2.", g.Steps[0].Text);
+    }
+
+    [Fact]
+    public void Route_only_steps_still_have_titles_and_no_access_claims()
+    {
+        var g = JourneyGuideBuilder.Build(Plan("MAR", "MIL"), null);
+
+        Assert.Equal("Start at Marina", g.Steps[0].Title);
+        Assert.DoesNotContain("elevator", g.Steps[0].Text);
+        Assert.Equal("Then leave the station.", g.Steps[2].Text);
+    }
+
+    [Fact]
+    public void Guide_says_elevator_never_lift()
+    {
+        var stale = With("MAR", "Marina", F("Lift", St("Stale")), F("Ramp", St("Reported")));
+
+        var g = Guide("MAR", "MIL", stale, Fine("MIL", "Mile 2"));
+
+        var all = string.Join(" ", g.Steps.Select(s => s.Text).Concat(g.Messages.Select(m => m.Text))).ToLowerInvariant();
+        Assert.Contains("elevator", all);
+        Assert.DoesNotContain("lift", all);
+    }
+
+    [Fact]
     public void One_stop_is_singular()
     {
         var g = Guide("NAT", "IGA", Fine("NAT", "National Theatre"), Fine("IGA", "Iganmu"));
@@ -94,7 +126,7 @@ public class JourneyGuideBuilderTests
     {
         var g = MarToMil();
 
-        Assert.Contains("lift (ground to ticket hall; elevated platform)", g.Steps[0].Text);
+        Assert.Contains("elevator (ground to ticket hall; elevated platform)", g.Steps[0].Text);
         Assert.Contains("ramp (set far from CMS bridge descent)", g.Steps[0].Text);
     }
 
@@ -105,7 +137,7 @@ public class JourneyGuideBuilderTests
 
         Assert.Contains("not enough information", g.Headline);
         var unknown = Assert.Single(g.Messages, m => m.Kind == "UnknownEvidence");
-        Assert.Contains("lift and ramp at Alaba", unknown.Text);
+        Assert.Contains("elevator and ramp at Alaba", unknown.Text);
         Assert.Contains("no reliable information", g.Steps[2].Text);
         Assert.DoesNotContain("Listed step-free", g.Steps[2].Text);
     }

@@ -110,6 +110,6 @@ public static class StationDetailLoader
                 StatusDTOMapper.ToDTO(statuses.EvaluateFacility(new[] { EvidenceMapper.ToEvidence(n) }))))
             .ToList();
 
-        return new StationDetail(station.Code, station.Name, lines, platformDTOs, facilityDTOs, noteDTOs);
+        return new StationDetail(station.Code, station.Name, lines, platformDTOs, facilityDTOs, noteDTOs, station.Area);
     }
 }

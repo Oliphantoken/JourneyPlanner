@@ -51,15 +51,20 @@ public static class JourneyGuideBuilder
 
         foreach (var leg in plan.Legs)
         {
-            var text = leg.Kind switch
+            var (title, text) = leg.Kind switch
             {
-                LegKind.EnterStation =>
-                    $"Start at {leg.StationName}. {AccessLine(Find(sf, "Origin"))}",
-                LegKind.Ride => RideText(plan, leg),
-                _ => $"Get off at {leg.StationName}. {AccessLine(Find(sf, "Destination"))}"
+                LegKind.EnterStation => (
+                    $"Start at {leg.StationName}",
+                    $"{AccessLine(Find(sf, "Origin"))} Then go to the platform for trains {plan.Direction}.".Trim()),
+                LegKind.Ride => (
+                    $"Ride the {plan.LineName}",
+                    RideText(plan, leg)),
+                _ => (
+                    $"Exit at {leg.StationName}",
+                    $"{AccessLine(Find(sf, "Destination"))} Then leave the station.".Trim())
             };
 
-            steps.Add(new GuideStepDTO(leg.Order, leg.Kind, leg.StationCode, text.Trim()));
+            steps.Add(new GuideStepDTO(leg.Order, leg.Kind, leg.StationCode, title, text));
         }
 
         return steps;
@@ -69,7 +74,7 @@ public static class JourneyGuideBuilder
     {
         var stops = leg.StopCount ?? plan.StopCount;
         var minutes = leg.Minutes is int m ? $" ({m} minutes)" : "";
-        return $"Take the {plan.LineName} {plan.Direction} for {stops} {(stops == 1 ? "stop" : "stops")} to {plan.To.Name}{minutes}.";
+        return $"Take the {plan.LineName} {plan.Direction} for {stops} {(stops == 1 ? "stop" : "stops")} to {plan.To.Name}{minutes}. You do not need to change trains.";
     }
 
     private static string AccessLine(StationAssessment? s)
@@ -88,8 +93,12 @@ public static class JourneyGuideBuilder
 
     private static string FacilityPhrase(StepFreeFacility f) =>
         string.IsNullOrWhiteSpace(f.LocationText)
-            ? f.Type.ToLowerInvariant()
-            : $"{f.Type.ToLowerInvariant()} ({LowerFirst(f.LocationText.Trim())})";
+            ? Word(f.Type)
+            : $"{Word(f.Type)} ({LowerFirst(f.LocationText.Trim())})";
+
+    // The research sheet and the screens say "elevator", so the guide never says "lift".
+    private static string Word(string facilityType) =>
+        facilityType.Equals("Lift", StringComparison.OrdinalIgnoreCase) ? "elevator" : facilityType.ToLowerInvariant();
 
     private static List<GuideMessageDTO> BuildMessages(StepFreeAssessment sf)
     {
@@ -101,7 +110,7 @@ public static class JourneyGuideBuilder
             {
                 var first = group.First();
                 var types = JoinWords(group.Select(i => i.FacilityType)
-                    .Where(t => t is not null).Select(t => t!.ToLowerInvariant()).Distinct());
+                    .Where(t => t is not null).Select(t => Word(t!)).Distinct());
 
                 messages.Add(new GuideMessageDTO(
                     SeverityOf(group.Key), group.Key.ToString(), s.StationCode, IssueText(s, group.Key, types, first)));
@@ -146,7 +155,7 @@ public static class JourneyGuideBuilder
         StepFreeIssueCode.ConflictingEvidence =>
             $"A newer report disagrees with the verified record for the {types} at {s.StationName}.",
         _ =>
-            $"{s.StationName} has no lift or ramp records, so we cannot say how to reach the platform without steps."
+            $"{s.StationName} has no elevator or ramp records, so we cannot say how to reach the platform without steps."
     };
 
     private static StationAssessment? Find(StepFreeAssessment? sf, string role) =>
