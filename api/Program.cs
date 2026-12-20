@@ -36,6 +36,7 @@ builder.Services.AddRateLimiter(o =>
             }));
 });
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(o => o.AddPolicy("web", p => p
     .WithOrigins(allowedOrigins)
     .WithMethods("GET", "POST")
