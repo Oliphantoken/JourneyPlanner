@@ -1,0 +1,29 @@
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.verified {
+  background: var(--verified);
+  color: var(--verified-ink);
+}
+
+.reported {
+  background: var(--tint);
+  color: var(--primary);
+}
+
+.stale {
+  background: var(--caution);
+  color: var(--caution-ink);
+}
+
+.unknown {
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}

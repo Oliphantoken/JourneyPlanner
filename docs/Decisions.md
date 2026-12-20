@@ -218,3 +218,13 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - The web app lives in RoutePlanner/web, built with Next.js, TypeScript and plain CSS. Colours, type sizes, spacing and radii come from the OpenRoute design system file.
 - The browser calls the API directly, which keeps the per-sender rate limit working. The API allows the web app's address through CORS.
 - The font family isn't in the design file, so the system font is used until one is chosen.
+
+## Plan journey and results screens (Step 20)
+
+- The journey form is a plain HTML form that opens /journey?from=..&to=..&stepFree=.. , so results can be bookmarked and shared, and the form works without JavaScript.
+- Ticking the box asks for step-free information. Unticked returns the route only. The label uses the design system's wording, "Prefer step-free access: Highlight lifts, ramps and access gaps", because the app highlights access information and does not filter routes. The button uses the design system's "Search routes".
+- The results card shows the label as text (Verified, Reported, Stale or Unknown), an outcome phrase, the guide headline, and each station's source and check date.
+- Warnings and cautions are always visible and name their severity in text. Informational notes sit in an openable "Station notes" section.
+- The alternate-elevator route and the "Not shown as step-free" card are not built, because no data supports them.
+- The route map is a schematic, with a cross on stations that have an outage confirmed by an official page or a site visit.
+- Station rows are not links yet. "View directions" opens a placeholder until Step 21.

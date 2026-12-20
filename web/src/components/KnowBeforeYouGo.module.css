@@ -1,0 +1,5 @@
+.box {
+  background: var(--tint);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
