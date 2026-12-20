@@ -1,10 +1,15 @@
 import { Suspense } from "react";
-import KnowBeforeYouGo from "@/components/KnowBeforeYouGo";
+import HeroCard from "@/app/components/HeroCard";
+import KnowBeforeYouGo from "@/app/components/KnowBeforeYouGo";
+import PlanJourneyForm from "@/app/components/PlanJourneyForm";
+import StationsOverview from "@/app/components/StationsOverview";
 import { ApiError, getStations } from "./lib/api/client";
 import type { StationListItemDTO } from "./lib/api/types";
+import { readJourneyParams, type SearchParams } from "./lib/journey";
 
-// Placeholder: the journey form arrives in Step 20. This list proves the API connection.
-async function StationList() {
+async function PlanJourneySection({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { from, to, stepFree } = readJourneyParams(await searchParams);
+
   let stations: StationListItemDTO[] = [];
   let error: string | null = null;
 
@@ -17,46 +22,33 @@ async function StationList() {
 
   if (error) {
     return (
-      <p role="alert" className="t-body">
+      <p role="alert" className="card t-body">
         {error}
       </p>
     );
   }
 
   return (
-    <ol className="t-body">
-      {stations.map((s) => (
-        <li key={s.code}>
-          {s.name} ({s.label})
-        </li>
-      ))}
-    </ol>
+    <>
+      <PlanJourneyForm stations={stations} from={from} to={to} stepFree={stepFree} />
+      <StationsOverview stations={stations} />
+    </>
   );
 }
 
-export default function PlanJourneyPage() {
+export default function PlanJourneyPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return (
     <div className="stack">
-      <div>
-        <p className="eyebrow">Lagos · Blue Line</p>
-        <h1 className="t-title">Plan a journey</h1>
-      </div>
-
-      <section className="card" aria-labelledby="connection-heading">
-        <h2 id="connection-heading" className="t-heading">
-          Blue Line stations
-        </h2>
-        <Suspense
-          fallback={
-            <p role="status" className="t-body t-muted">
-              Loading stations…
-            </p>
-          }
-        >
-          <StationList />
-        </Suspense>
-      </section>
-
+      <HeroCard />
+      <Suspense
+        fallback={
+          <p role="status" className="card t-body t-muted">
+            Loading stations…
+          </p>
+        }
+      >
+        <PlanJourneySection searchParams={searchParams} />
+      </Suspense>
       <KnowBeforeYouGo />
     </div>
   );

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import NavTabs from "@/components/NavTabs";
+import NavTabs from "@/app/components/NavTabs";
 
 export const metadata: Metadata = {
   title: "OpenRoute · Lagos Blue Line accessibility",

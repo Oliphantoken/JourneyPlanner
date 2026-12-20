@@ -1,4 +1,4 @@
-import type { StatusLabel } from "../app/lib/api/types";
+import type { StatusLabel } from "../lib/api/types";
 import styles from "./StatusBadge.module.css";
 
 const TEXT: Record<StatusLabel, string> = {

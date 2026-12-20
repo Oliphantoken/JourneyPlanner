@@ -1,4 +1,4 @@
-import KnowBeforeYouGo from "../../components/KnowBeforeYouGo";
+import KnowBeforeYouGo from "../components/KnowBeforeYouGo";
 
 export default function StationsPage() {
   return (

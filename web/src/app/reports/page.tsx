@@ -1,4 +1,4 @@
-import styles from "../../components/KnowBeforeYouGo.module.css";
+import styles from "../components/KnowBeforeYouGo.module.css";
 
 export default function KnowBeforeYouGo() {
   return (
