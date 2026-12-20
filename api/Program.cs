@@ -36,10 +36,17 @@ builder.Services.AddRateLimiter(o =>
             }));
 });
 
+builder.Services.AddCors(o => o.AddPolicy("web", p => p
+    .WithOrigins(allowedOrigins)
+    .WithMethods("GET", "POST")
+    .WithHeaders("Content-Type")));
+
 
 //----------------------------------------------
 var app = builder.Build();
 //----------------------------------------------
+
+app.UseCors("web");
 
 app.UseRateLimiter();
 
