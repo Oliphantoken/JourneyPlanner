@@ -10,7 +10,8 @@ namespace api.Journeys;
 /// Rules:
 /// only lifts, ramps and step-free entrances count;
 /// a station takes the weakest label among them (Verified, Reported, Stale, Unknown, strongest first);
-/// fresh evidence that a facility is not present, or an open non-stale outage, gives NoSuitableRoute;
+/// fresh evidence that a facility is not present, or an open non-stale outage confirmed by an official page or site visit, gives NoSuitableRoute;
+/// an open community report is only a caution and never blocks a route;
 /// stale or unknown evidence never blocks, it asks for a check or says the information is unavailable;
 /// the journey takes the worst outcome and weakest label of its origin and destination.
 /// </remarks>
@@ -64,10 +65,14 @@ public static class StepFreeAssessor
         {
             var s = f.Status;
 
-            if (f.Outages.Any(o => o.AffectsRouting))
+            if (f.Outages.Any(o => o.AffectsRouting && o.Label == "Verified"))
             {
                 blocked = true;
                 issues.Add(Issue(StepFreeIssueCode.OpenOutage, f));
+            }
+            else if (f.Outages.Any(o => o.AffectsRouting))
+            {
+                issues.Add(Issue(StepFreeIssueCode.ReportedOutage, f));
             }
 
             if (s.Present == false && (s.Label is "Verified" or "Reported"))

@@ -35,8 +35,11 @@ public enum StepFreeIssueCode
     /// <summary>Fresh evidence says the facility does not exist.</summary>
     FacilityNotPresent,
 
-    /// <summary>An open, non-stale outage report affects the facility.</summary>
+    /// <summary>An open, non-stale outage confirmed by an official page or a site visit. It blocks the route.</summary>
     OpenOutage,
+
+    /// <summary>An open, non-stale community report of a problem. It is shown as a caution and never blocks the route.</summary>
+    ReportedOutage,
 
     /// <summary>The facility's newest evidence is older than the freshness limit.</summary>
     StaleEvidence,

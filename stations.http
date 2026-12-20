@@ -48,5 +48,6 @@ GET {{host}}/api/outage-reports
 ### Reports list for one station
 GET {{host}}/api/outage-reports?station=mar
 
-### Journey from Marina while a report is open. Expect NoSuitableRoute with an OpenOutage issue
+### Journey from Marina while a community report is open. Expect the outcome to stay Documented, with a ReportedOutage caution message.
+### Only an official or site-visit outage (such as the sample outage) gives NoSuitableRoute
 GET {{host}}/api/journeys?from=MAR&to=MIL

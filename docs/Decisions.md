@@ -207,3 +207,14 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - Reports are resolved by changing the database row. There is no public way to close a report.
 - A sample outage on Marina's elevator is available for demos. It is off by default, marked as sample, and never real evidence.
 - StepFreeEntrance now counts as a step-free facility, matching the FacilityType documentation.
+
+
+## Reports and the web app (Step 19)
+
+- Only outages confirmed by an official page or a site visit block a route. A community report shows as a Caution message ("unconfirmed report") and never changes a journey's outcome.
+- Outage reports from travellers are saved to the app through the API. The Reports screens must say the report is saved to the app and is not sent to the operator. The copy says 48 hours until a report goes stale, not 72.
+- "Operator-confirmed" wording is used only for outages with an official origin, such as the sample outage.
+- The "Which elevator?" choices use the research sheet's location wording.
+- The web app lives in RoutePlanner/web, built with Next.js, TypeScript and plain CSS. Colours, type sizes, spacing and radii come from the OpenRoute design system file.
+- The browser calls the API directly, which keeps the per-sender rate limit working. The API allows the web app's address through CORS.
+- The font family isn't in the design file, so the system font is used until one is chosen.

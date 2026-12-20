@@ -114,6 +114,20 @@ public class JourneyGuideBuilderTests
     }
 
     [Fact]
+    public void Community_report_gives_an_unconfirmed_caution_and_keeps_the_route()
+    {
+        var outage = new OutageDTO(1, "Reported", "Test", "OutOfService", Dec1, 5, false, true);
+        var reported = With("MAR", "Marina", F("Lift", St("Reported"), null, outage));
+
+        var g = Guide("MAR", "MIL", reported, Fine("MIL", "Mile 2"));
+
+        var m = Assert.Single(g.Messages, x => x.Kind == "ReportedOutage");
+        Assert.Equal(MessageSeverity.Caution, m.Severity);
+        Assert.Contains("unconfirmed report", m.Text);
+        Assert.Contains("listed in station records", g.Headline);
+    }
+
+    [Fact]
     public void Step_free_entrance_is_worded_plainly()
     {
         var stale = With("MAR", "Marina", F("StepFreeEntrance", St("Stale")));
@@ -156,7 +170,7 @@ public class JourneyGuideBuilderTests
     [Fact]
     public void Open_outage_gives_no_suitable_route_and_a_warning_first()
     {
-        var outage = new OutageDTO(1, "Reported", "Test", "OutOfService", Dec1, 5, false, true);
+        var outage = new OutageDTO(1, "Verified", "Test", "OutOfService", Dec1, 5, false, true);
         var blocked = With("MAR", "Marina", F("Lift", St("Reported"), null, outage));
 
         var g = Guide("MAR", "MIL", blocked, Fine("MIL", "Mile 2"));
@@ -216,7 +230,7 @@ public class JourneyGuideBuilderTests
     [Fact]
     public void Messages_are_ordered_most_serious_first()
     {
-        var outage = new OutageDTO(1, "Reported", "Test", "OutOfService", Dec1, 5, false, true);
+        var outage = new OutageDTO(1, "Verified", "Test", "OutOfService", Dec1, 5, false, true);
         var blocked = With("MAR", "Marina", F("Lift", St("Reported"), null, outage));
 
         var g = Guide("MAR", "ALA", blocked, Unknown("ALA", "Alaba"));
@@ -239,7 +253,7 @@ public class JourneyGuideBuilderTests
     [Fact]
     public void No_guide_text_ever_says_accessible_or_working_now()
     {
-        var outage = new OutageDTO(1, "Reported", "Test", "OutOfService", Dec1, 5, false, true);
+        var outage = new OutageDTO(1, "Verified", "Test", "OutOfService", Dec1, 5, false, true);
         var guides = new[]
         {
             MarToMil(),

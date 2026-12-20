@@ -152,6 +152,8 @@ public static class JourneyGuideBuilder
             $"There is an open outage report for the {types} at {s.StationName}. This journey may not be step-free.",
         StepFreeIssueCode.FacilityNotPresent =>
             $"Records say there is no {types} at {s.StationName} (source: {Humanise(first.Source ?? "unknown")}, checked {Date(first.CheckedAtUtc)}).",
+        StepFreeIssueCode.ReportedOutage =>
+            $"There is an unconfirmed report of a problem with the {types} at {s.StationName}. It has not been checked by the operator.",
         StepFreeIssueCode.StaleEvidence =>
             $"The information about the {types} at {s.StationName} is out of date (last checked {Date(first.CheckedAtUtc)}). Check with the station before you travel.",
         StepFreeIssueCode.UnknownEvidence =>

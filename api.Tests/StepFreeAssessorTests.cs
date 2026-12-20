@@ -17,8 +17,8 @@ public class StepFreeAssessorTests
     private static FacilityDTO Facility(string type, StatusDTO status, params OutageDTO[] outages) =>
         new(1, type, null, "somewhere", null, null, null, status, outages.ToList());
 
-    private static OutageDTO Outage(bool affectsRouting) =>
-        new(1, "Reported", "Test", "OutOfService", Dec1, 5, false, affectsRouting);
+    private static OutageDTO Outage(bool affectsRouting, string label = "Verified") =>
+        new(1, label, "Test", "OutOfService", Dec1, 5, false, affectsRouting);
 
     private static StationDetail Station(string code, params FacilityDTO[] facilities) =>
         new(code, code, new(), new(), facilities.ToList(), new());
@@ -131,6 +131,28 @@ public class StepFreeAssessorTests
 
         Assert.Equal(StepFreeOutcome.NoSuitableRoute, a.Outcome);
         Assert.Contains(a.Stations[0].Issues, i => i.Code == StepFreeIssueCode.OpenOutage);
+    }
+
+    [Fact]
+    public void Community_reported_outage_is_a_caution_and_never_blocks()
+    {
+        var s = Station("MAR", Facility("Lift", Status("Reported"), Outage(true, "Reported")), Facility("Ramp", Status("Reported")));
+
+        var a = StepFreeAssessor.Assess(s, Fine("MIL"));
+
+        Assert.Equal(StepFreeOutcome.Documented, a.Outcome);
+        Assert.Contains(a.Stations[0].Issues, i => i.Code == StepFreeIssueCode.ReportedOutage);
+        Assert.DoesNotContain(a.Stations[0].Issues, i => i.Code == StepFreeIssueCode.OpenOutage);
+    }
+
+    [Fact]
+    public void Verified_outage_blocks_even_when_a_community_report_also_exists()
+    {
+        var s = Station("MAR", Facility("Lift", Status("Reported"), Outage(true, "Reported"), Outage(true, "Verified")));
+
+        var a = StepFreeAssessor.Assess(s, Fine("MIL"));
+
+        Assert.Equal(StepFreeOutcome.NoSuitableRoute, a.Outcome);
     }
 
     [Fact]
