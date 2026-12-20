@@ -1,5 +1,6 @@
 using api.DTOs;
 using api.Journeys;
+using Xunit;
 
 namespace api.Tests;
 
@@ -79,6 +80,16 @@ public class StepFreeAssessorTests
 
         Assert.Equal(StepFreeOutcome.Unknown, a.Stations[0].Outcome);
         Assert.Contains(a.Stations[0].Issues, i => i.Code == StepFreeIssueCode.NoStepFreeFacilityData);
+    }
+
+    [Fact]
+    public void Step_free_entrance_counts_as_a_step_free_facility()
+    {
+        var s = Station("MAR", Facility("StepFreeEntrance", Status("Reported")));
+
+        var a = StepFreeAssessor.Assess(s, Fine("MIL"));
+
+        Assert.Equal(StepFreeOutcome.Documented, a.Stations[0].Outcome);
     }
 
     [Fact]

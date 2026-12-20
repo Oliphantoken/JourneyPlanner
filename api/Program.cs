@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using api.Data;
 using api.Data.Seed;
 using api.Endpoints;
@@ -21,11 +22,26 @@ builder.Services.AddSingleton(freshness);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<StatusService>();
 
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(OutageEndpoints.RateLimitPolicy, ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
+});
+
 
 //----------------------------------------------
 var app = builder.Build();
 //----------------------------------------------
 
+app.UseRateLimiter();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -37,6 +53,8 @@ if (app.Environment.IsDevelopment())
     var seedPath = Path.Combine(AppContext.BaseDirectory, "Data", "Seed", "blue-line.json");
     await BlueLineSeeder.SeedAsync(db, seedPath);
     await StationDataSeeder.SeedAsync(db, Path.Combine(AppContext.BaseDirectory, "Data", "Seed", "station-data.json"));
+    if (app.Configuration.GetValue<bool>("SampleData:SeedOutages"))
+        await SampleOutageSeeder.SeedAsync(db, app.Services.GetRequiredService<TimeProvider>());
 }
 
 app.UseHttpsRedirection();
@@ -52,6 +70,7 @@ app.MapGet("/health", async (AppDbContext context) =>
    }); 
 });
 
+app.MapOutageEndpoints();
 app.MapStationEndpoints();
 app.MapJourneyEndpoints();
 

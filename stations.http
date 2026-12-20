@@ -12,3 +12,41 @@ GET {{host}}/api/stations/mar
 ### Unknown code (must return 404 with a plain message)
 GET {{host}}/api/stations/XYZ
 
+
+// OUTAGE REPORTS
+
+### Find a facility id first (look for the Lift at Marina)
+GET {{host}}/api/stations/MAR
+
+### Submit a report (replace 1 with the Lift's id). Expect 201, label Reported, affectsRouting true
+POST {{host}}/api/outage-reports
+Content-Type: application/json
+
+{ "facilityId": 1, "issue": "OutOfService", "note": "Door will not open on the ticket hall level" }
+
+### Invalid issue and contact details in the note. Expect 400 with field errors
+POST {{host}}/api/outage-reports
+Content-Type: application/json
+
+{ "facilityId": 1, "issue": "Broken", "note": "call me on 0803 123 4567" }
+
+### Unknown facility. Expect 404
+POST {{host}}/api/outage-reports
+Content-Type: application/json
+
+{ "facilityId": 99999, "issue": "Other" }
+
+### Facility that cannot be reported (use the id of an Escalator, if you have one). Expect 400
+POST {{host}}/api/outage-reports
+Content-Type: application/json
+
+{ "facilityId": 2, "issue": "Other" }
+
+### Reports list. Notes are never returned
+GET {{host}}/api/outage-reports
+
+### Reports list for one station
+GET {{host}}/api/outage-reports?station=mar
+
+### Journey from Marina while a report is open. Expect NoSuitableRoute with an OpenOutage issue
+GET {{host}}/api/journeys?from=MAR&to=MIL

@@ -97,8 +97,12 @@ public static class JourneyGuideBuilder
             : $"{Word(f.Type)} ({LowerFirst(f.LocationText.Trim())})";
 
     // The research sheet and the screens say "elevator", so the guide never says "lift".
-    private static string Word(string facilityType) =>
-        facilityType.Equals("Lift", StringComparison.OrdinalIgnoreCase) ? "elevator" : facilityType.ToLowerInvariant();
+    private static string Word(string facilityType) => facilityType switch
+    {
+        "Lift" => "elevator",
+        "StepFreeEntrance" => "step-free entrance",
+        _ => facilityType.ToLowerInvariant()
+    };
 
     private static List<GuideMessageDTO> BuildMessages(StepFreeAssessment sf)
     {

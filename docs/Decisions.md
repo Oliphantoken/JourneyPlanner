@@ -195,3 +195,15 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - Stations have an Area, copied from the research sheet. The station list returns each station's area, label, step-free outcome, open outage count and a sample-outage flag, using the same rules as a journey.
 - Journey directions have a title and a body for each step. The wording says "elevator", never "lift", to match the research sheet and the screens.
 - Outage reporting and the Reports screens are part of the prototype (Steps 18 and 22).
+
+## Outage reports (Step 18)
+
+- Reports are anonymous. There is no name, contact detail or account.
+- The server sets the time, the origin (always CommunityReport) and the sample flag. The sender can't choose them.
+- Only elevators, ramps and step-free entrances can be reported.
+- A traveller's note is optional and at most 300 characters. It is stored but never returned by any endpoint. Notes that look like an email address or a phone number are rejected.
+- Submissions are limited to 5 per 10 minutes per sender, kept in memory only. Nothing about the sender is stored.
+- The Reports list shows open reports, newest first, up to 100. Stale ones stay in the list, labelled Stale. Resolved ones don't appear.
+- Reports are resolved by changing the database row. There is no public way to close a report.
+- A sample outage on Marina's elevator is available for demos. It is off by default, marked as sample, and never real evidence.
+- StepFreeEntrance now counts as a step-free facility, matching the FacilityType documentation.

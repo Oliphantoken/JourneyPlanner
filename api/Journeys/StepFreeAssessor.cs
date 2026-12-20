@@ -8,7 +8,7 @@ namespace api.Journeys;
 /// </summary>
 /// <remarks>
 /// Rules:
-/// only lifts and ramps count;
+/// only lifts, ramps and step-free entrances count;
 /// a station takes the weakest label among them (Verified, Reported, Stale, Unknown, strongest first);
 /// fresh evidence that a facility is not present, or an open non-stale outage, gives NoSuitableRoute;
 /// stale or unknown evidence never blocks, it asks for a check or says the information is unavailable;
@@ -16,7 +16,7 @@ namespace api.Journeys;
 /// </remarks>
 public static class StepFreeAssessor
 {
-    private static readonly string[] StepFreeTypes = { "Lift", "Ramp" };
+    private static readonly string[] StepFreeTypes = { "Lift", "Ramp", "StepFreeEntrance" };
     private static readonly string[] Strongest = { "Verified", "Reported", "Stale", "Unknown" };
 
     /// <summary>

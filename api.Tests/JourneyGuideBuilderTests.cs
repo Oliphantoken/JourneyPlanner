@@ -114,6 +114,17 @@ public class JourneyGuideBuilderTests
     }
 
     [Fact]
+    public void Step_free_entrance_is_worded_plainly()
+    {
+        var stale = With("MAR", "Marina", F("StepFreeEntrance", St("Stale")));
+
+        var g = Guide("MAR", "MIL", stale, Fine("MIL", "Mile 2"));
+
+        var m = Assert.Single(g.Messages, x => x.Kind == "StaleEvidence");
+        Assert.Contains("step-free entrance at Marina", m.Text);
+    }
+
+    [Fact]
     public void One_stop_is_singular()
     {
         var g = Guide("NAT", "IGA", Fine("NAT", "National Theatre"), Fine("IGA", "Iganmu"));
