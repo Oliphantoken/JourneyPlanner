@@ -5,7 +5,7 @@ A C# ASP.NET app that checks the best train journey from point A to point B whil
 
 A prototype that lets a traveller search a journey between two Lagos Blue Line stations and see what station records say about step-free access. Every piece of access information shows a trust label, its source and the date it was checked. The app never calls a route "accessible", and it says so plainly when information is missing, out of date, or points to no suitable step-free route.
 
-Built for the SheModelTech cohort project. **Live prototype:** [fill in the Vercel address]. The first request after a quiet period can take about a minute while the free-plan API wakes up.
+Built for the SheModelTech cohort project. **Live prototype:** https://journeyplanner-mvp.vercel.app/. The first request after a quiet period can take about a minute while the free-plan API wakes up.
 
 > Station information comes from a desk audit dated December 2026. It is not live elevator or ramp status. Check with station staff if your journey depends on an elevator or ramp.
 
@@ -50,10 +50,10 @@ docs/       Decisions, data sources, limitations, test summary, deployment, demo
 
 ## Run it locally
 
-You need the .NET SDK, Node 20.9 or newer, and a PostgreSQL database (local, or a free Neon project).
+You need the .NET10.0 SDK, Node 20.9 or newer, and a PostgreSQL database (local, or a free Neon project).
 
 1. **Database.** Create an empty PostgreSQL database.
-2. **API.** In `api/`, set the connection string in the setting named `ConnectionStrings:[fill in name]`, for example with the environment variable `ConnectionStrings__[fill in name]`. In `appsettings.Development.json`, set `Cors:AllowedOrigins` to `["http://localhost:3000"]`. Then run:
+2. **API.** In `api/`, set the connection string in the setting named `ConnectionStrings:DefaultConnections`, for example with the environment variable `ConnectionStrings__DefaultConnections`. In `appsettings.Development.json`, set `Cors:AllowedOrigins` to `["http://localhost:3000"]`. Then run:
    ```
    dotnet ef database update
    dotnet run
@@ -95,6 +95,6 @@ No accounts, names, phone numbers or email addresses are collected. Report descr
 - `docs/demo-script.md`: a short demo walkthrough
 - `docs/final-summary.md`: what works, what is limited, next steps
 
-## Team and licence
+## Team
 
-Team: [fill in names and roles]. Licence: [fill in once the cohort's licensing requirements are confirmed].
+Team: Two UI designers and a backend developer.
