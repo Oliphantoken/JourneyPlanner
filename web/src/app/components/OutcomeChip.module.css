@@ -1,11 +1,4 @@
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.outcome {
+.chip {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-lg);
@@ -29,14 +22,4 @@
 .Unknown {
   background: var(--panel);
   color: var(--muted);
-}
-
-.evidence {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  list-style: none;
-  display: grid;
-  gap: var(--space-2);
-  background: var(--panel);
-  border-radius: var(--radius-md);
 }

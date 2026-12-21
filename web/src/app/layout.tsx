@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
-import NavTabs from "@/app/components/NavTabs";
+import NavTabs from "./components/NavTabs";
+import NavTabsFallback from "./components/NavTabsFallback";
 
 export const metadata: Metadata = {
   title: "OpenRoute · Lagos Blue Line accessibility",
@@ -25,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p className="t-heading" style={{ marginBottom: 12 }}>
               OpenRoute
             </p>
-            <NavTabs />
+            <Suspense fallback={<NavTabsFallback />}>
+              <NavTabs />
+            </Suspense>
           </div>
         </header>
         <main id="main" className="page" style={{ paddingTop: 24, paddingBottom: 32 }}>

@@ -1,28 +1,34 @@
 .list {
-  margin: var(--space-4) 0 0;
+  margin: var(--space-4) 0 0 var(--space-2);
   padding: 0;
   list-style: none;
   border-left: 3px solid var(--track);
-  margin-left: var(--space-2);
 }
 
 .item {
   position: relative;
-  min-height: var(--tap);
-  display: flex;
-  align-items: center;
-  padding-left: var(--space-5);
-  font-size: 15px;
-  line-height: 22px;
 }
 
 .item::before {
   content: "";
   position: absolute;
   left: -9px;
+  top: 14px;
   width: 15px;
   height: 15px;
   border-radius: 50%;
   background: var(--surface);
   border: 3px solid var(--track);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  padding-left: var(--space-5);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 22px;
 }

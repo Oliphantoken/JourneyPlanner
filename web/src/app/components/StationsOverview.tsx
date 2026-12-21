@@ -1,7 +1,7 @@
+import StationLine from "./StationLine";
 import type { StationListItemDTO } from "../lib/api/types";
-import styles from "./StationsOverview.module.css";
 
-/** The line's stations in order. The rows become links to station pages in Step 21. */
+/** The line's stations in order, each linking to its station page. */
 export default function StationsOverview({ stations }: { stations: StationListItemDTO[] }) {
   if (stations.length === 0) return null;
 
@@ -16,13 +16,7 @@ export default function StationsOverview({ stations }: { stations: StationListIt
       <p className="t-caption t-muted">
         {first.name} ↔ {last.name} · {stations.length} stations
       </p>
-      <ol className={styles.list}>
-        {stations.map((s) => (
-          <li key={s.code} className={styles.item}>
-            {s.name}
-          </li>
-        ))}
-      </ol>
+      <StationLine items={stations} />
     </section>
   );
 }

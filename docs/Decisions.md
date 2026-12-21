@@ -228,3 +228,26 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - The alternate-elevator route and the "Not shown as step-free" card are not built, because no data supports them.
 - The route map is a schematic, with a cross on stations that have an outage confirmed by an official page or a site visit.
 - Station rows are not links yet. "View directions" opens a placeholder until Step 21.
+
+## Route details, Stations and Station details (Step 21)
+
+- Route details shows the three guide steps with titles, the stations on the route (each linking to its station page), and the same access summary as the results card.
+- The Stations screen shows each station's area, its trust label, and an open-outage chip when reports exist. A sample outage says "Sample".
+- Station details shows the station's label and outcome, any open outages, then every record (elevators, ramps, platforms, station notes). Each record shows its own label, source and check date.
+- A record with no usable evidence shows Unknown with "No source available". Nothing is inferred.
+- "Operator-confirmed" appears only for outages with an official origin. Community reports read "Unconfirmed community report" and say they do not block routes.
+- Notes that travellers write on reports are never shown.
+- "Lift" is shown as "Elevator", matching the research sheet. The design's static banner still says "lift or ramp", which Designer 2 should settle.
+- The "Report an elevator issue" button opens the Reports page until Step 22 adds the form.
+
+
+## Reports screens (Step 22)
+
+- Submitting the form saves a real community report through the API. The copy says so: the report is saved in the app, shown as an unconfirmed community report, marked stale after 48 hours, and not sent to the operator.
+- The form has no prefilled sample text. It asks for a station, an issue, a facility and an optional description of at most 300 characters, with a counter. The description is kept private by the API and never shown to other travellers.
+- Contact details in the description are rejected, and the form shows the API's plain-language message next to the field.
+- The facility list shows the station's elevators, ramps and step-free entrances, using the research sheet's location wording. It is labelled "Which facility?" because ramps can be reported too.
+- After saving, the page shows a confirmation, moves keyboard focus to its heading, and offers "View reports" and "Report another issue".
+- The Reports tab lists only the reports this traveller saved in this browser session, with their own text. They are kept in session storage and disappear when the tab closes. Times show as local date and time, not "Just now".
+- The station page's "Report an elevator issue" button opens the form with that station chosen.
+- GET /api/outage-reports isn't used by any screen yet.

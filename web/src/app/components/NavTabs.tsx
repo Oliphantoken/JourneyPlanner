@@ -2,21 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NAV_TABS } from "./tabs";
 import styles from "./NavTabs.module.css";
 
-const TABS = [
-  { href: "/", label: "Plan journey" },
-  { href: "/stations", label: "Stations" },
-  { href: "/reports", label: "Reports" },
-];
-
+/** The main tabs, with the current page marked. It reads the URL, so it must sit inside <Suspense>. */
 export default function NavTabs() {
   const pathname = usePathname();
 
   return (
     <nav aria-label="Main">
       <ul className={styles.list}>
-        {TABS.map((tab) => {
+        {NAV_TABS.map((tab) => {
           const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
           return (
             <li key={tab.href} className={styles.item}>

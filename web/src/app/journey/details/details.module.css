@@ -1,0 +1,29 @@
+.steps {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.step {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--panel);
+  border-radius: var(--radius-md);
+}
+
+.number {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
+  font-size: 14px;
+  font-weight: 700;
+}
