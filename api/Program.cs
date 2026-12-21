@@ -3,6 +3,7 @@ using api.Data;
 using api.Data.Seed;
 using api.Endpoints;
 using api.Labels;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,17 +43,26 @@ builder.Services.AddCors(o => o.AddPolicy("web", p => p
     .WithMethods("GET", "POST")
     .WithHeaders("Content-Type")));
 
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+    o.ForwardLimit = null;
+});
 
 //----------------------------------------------
 var app = builder.Build();
 //----------------------------------------------
+
+app.UseForwardedHeaders();
 
 app.UseCors("web");
 
 app.UseRateLimiter();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Seed:RunOnStartup"))
 {
     app.MapOpenApi();
 
@@ -77,7 +87,7 @@ app.MapGet("/health", async (AppDbContext context) =>
        timestamp = DateTime.UtcNow
    }); 
 });
-
+app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
 app.MapOutageEndpoints();
 app.MapStationEndpoints();
 app.MapJourneyEndpoints();

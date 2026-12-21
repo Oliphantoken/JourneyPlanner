@@ -251,3 +251,13 @@ Observations use TPH inheritance. FacilityObservation and PlatformObservation ex
 - The Reports tab lists only the reports this traveller saved in this browser session, with their own text. They are kept in session storage and disappear when the tab closes. Times show as local date and time, not "Just now".
 - The station page's "Report an elevator issue" button opens the form with that station chosen.
 - GET /api/outage-reports isn't used by any screen yet.
+
+
+## Deployment (Step 24)
+
+- The database is Neon (free), the API is a Docker web service on Render (free), and the web app is on Vercel (Hobby).
+- The API uses Neon's pooled connection. The one-off migration uses the direct connection.
+- Secrets live only in the Render and Vercel settings. Nothing secret is committed.
+- The API reads the original visitor address from the proxy headers, so the report rate limit works per visitor.
+- The station data seed runs on startup only when Seed:RunOnStartup is true. It is switched on for the first deploy and off afterwards. Sample outages stay off in production.
+- The free plans have cold starts. Open the API address a minute before any demo.
