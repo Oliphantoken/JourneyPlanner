@@ -103,7 +103,7 @@ async function StationContent({ params }: { params: Promise<{ code: string }> })
           Charter and field audits. An infrastructure audit is not live lift or ramp information.
         </p>
 
-        <Link href="/reports" className="btn btn-secondary">
+        <Link href={`/reports/new?station=${detail.code}`} className="btn btn-secondary">
           Report an elevator issue →
         </Link>
       </section>

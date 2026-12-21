@@ -1,4 +1,4 @@
-import type { OutageIssue } from "./api/types";
+import type { FacilityDTO, OutageIssue } from "./api/types";
 import { humanise } from "./journey";
 
 const FACILITY_TITLES: Record<string, string> = {
@@ -38,4 +38,22 @@ export function noteTitle(kind: string): string {
 
 export function issueText(issue: OutageIssue): string {
   return ISSUE_TEXT[issue];
+}
+
+/** Hours until an unconfirmed report is marked stale. It must match the outage limit in the API settings. */
+export const OUTAGE_STALE_HOURS = 48;
+
+/** The facility types a traveller can report. They match the API's rule. */
+const REPORTABLE_TYPES = ["Lift", "Ramp", "StepFreeEntrance"];
+
+export interface ReportableFacility {
+  id: number;
+  type: string;
+  locationText: string | null;
+}
+
+export function reportableFacilities(facilities: FacilityDTO[]): ReportableFacility[] {
+  return facilities
+    .filter((f) => REPORTABLE_TYPES.includes(f.type))
+    .map((f) => ({ id: f.id, type: f.type, locationText: f.locationText }));
 }

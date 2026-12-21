@@ -2,7 +2,7 @@ import type { StepFreeOutcome } from "./api/types";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+export const firstParam = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 /** Short phrase for each step-free outcome. It describes what the records say, never "accessible". */
 export const OUTCOME_TEXT: Record<StepFreeOutcome, string> = {
@@ -23,9 +23,9 @@ export interface JourneyParams {
  * Once a journey is in the URL, a missing stepFree means the box was unticked.
  */
 export function readJourneyParams(params: SearchParams): JourneyParams {
-  const from = first(params.from)?.trim().toUpperCase() || undefined;
-  const to = first(params.to)?.trim().toUpperCase() || undefined;
-  const raw = first(params.stepFree);
+  const from = firstParam(params.from)?.trim().toUpperCase() || undefined;
+  const to = firstParam(params.to)?.trim().toUpperCase() || undefined;
+  const raw = firstParam(params.stepFree);
   const stepFree = raw === undefined ? !(from || to) : raw === "true";
   return { from, to, stepFree };
 }

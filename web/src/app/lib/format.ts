@@ -15,3 +15,13 @@ export function formatDate(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/** "20 December, 23:05" in the traveller's own time zone. Used only for their own session reports. */
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
