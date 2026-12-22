@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "./globals.css";
+import Brand from "./components/Brand";
 import NavTabs from "./components/NavTabs";
 import NavTabsFallback from "./components/NavTabsFallback";
 
@@ -24,9 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <header style={{ background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
           <div className="page" style={{ paddingTop: 16, paddingBottom: 12 }}>
-            <p className="t-heading" style={{ marginBottom: 12 }}>
-              OpenRoute
-            </p>
+            <Brand />
             <Suspense fallback={<NavTabsFallback />}>
               <NavTabs />
             </Suspense>
