@@ -1,4 +1,4 @@
-# JourneyPlanner
+# JourneyPlanner - Renamed to OpenRoute
 A C# ASP.NET app that checks the best train journey from point A to point B while navigating station accessibility, such as lifts and step-free access.
 
 ## OpenRoute: Lagos Blue Line step-free journey planner
@@ -69,7 +69,7 @@ You need the .NET10.0 SDK, Node 20.9 or newer, and a PostgreSQL database (local,
    npm run dev
    ```
    Open http://localhost:3000.
-4. **Tests.** Run `dotnet test` in the repository root. For accessibility tests, see `docs/accessibility-testing.md`.
+4. **Tests.** Run `dotnet test` in the repository root.
 
 Optional demo setting: `SampleData:SeedOutages=true` adds one clearly marked sample outage on Marina's elevator, so the warning screens can be shown. It is off by default and the interface labels it "Sample".
 
@@ -89,16 +89,8 @@ Optional demo setting: `SampleData:SeedOutages=true` adds one clearly marked sam
 No accounts, names, phone numbers or email addresses are collected. Report descriptions are optional, limited to 300 characters, rejected if they look like contact details, stored privately and never returned by the API. Rate limiting keeps visitor addresses in memory only.
 
 ## Documentation
-
-- `docs/data-sources.md`: where the data comes from, its limits and gaps
-- `docs/limitations.md`: what this prototype does not do
-- `docs/test-summary.md`: test scenarios and results
-- `docs/accessibility-testing.md`: accessibility checks
-- `docs/deployment.md`: hosting and settings
 - `docs/decisions.md`: the decisions made during the build
-- `docs/demo-script.md`: a short demo walkthrough
-- `docs/final-summary.md`: what works, what is limited, next steps
 
 ## Team
 
-Team: Two UI designers and a backend developer.
+Team: Two product designers and a fullstack developer.
