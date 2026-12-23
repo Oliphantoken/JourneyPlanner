@@ -5,7 +5,11 @@ A C# ASP.NET app that checks the best train journey from point A to point B whil
 
 A prototype that lets a traveller search a journey between two Lagos Blue Line stations and see what station records say about step-free access. Every piece of access information shows a trust label, its source and the date it was checked. The app never calls a route "accessible", and it says so plainly when information is missing, out of date, or points to no suitable step-free route.
 
-Built for the SheModelTech cohort project. **Live prototype:** https://journeyplanner-mvp.vercel.app/. The first request after a quiet period can take about a minute while the free-plan API wakes up.
+Built for the SheModelTech cohort project.
+
+**Live prototype:** https://openroute-mvp.vercel.app/ 
+
+The first request after a quiet period can take about a minute while the free-plan API wakes up.
 
 > Station information comes from a desk audit dated December 2026. It is not live elevator or ramp status. Check with station staff if your journey depends on an elevator or ramp.
 
